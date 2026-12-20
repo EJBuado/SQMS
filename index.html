@@ -52,7 +52,7 @@
     }
 
     main {
-      max-width: 760px;
+      max-width: 960px;
       margin: 40px auto;
       padding: 0 20px;
     }
@@ -78,6 +78,13 @@
       cursor: pointer;
       padding: 0;
       overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
       transition: transform 0.18s ease;
     }
 
@@ -404,7 +411,7 @@
     .btn-login-back:hover {
       transform: scale(1.04);
     }
-    /* Reusable button1 style */
+
     .button1 {
       background: #ffffff;
       color: #000000;
@@ -414,111 +421,168 @@
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    
+
     .button1:hover {
       transform: scale(1.04);
     }
-    
-    /* Initials inside circular profile avatar */
-    .profile-avatar {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 700;
-      color: #0f172a;
-      text-transform: uppercase;
+
+    .kiosk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin: 32px auto;
     }
-    
-    /* Kiosk section on homepage */
-    .kiosk-section {
+
+    @media (max-width: 768px) {
+      .kiosk-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .kiosk-left {
       display: flex;
       flex-direction: column;
+      gap: 20px;
+    }
+
+    .kiosk-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 18px;
-      margin-top: 24px;
+      gap: 24px;
     }
-    
-    .ticket-display {
-      font-size: 64px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #0f172a;
-      line-height: 1;
-      min-height: 68px;
-    }
-    
+
     .btn-press-here {
       background: #2563eb;
       color: #ffffff;
-      font-size: 20px;
+      font-size: 26px;
       font-weight: 700;
-      padding: 18px 44px;
+      padding: 24px 32px;
       border-radius: 12px;
-    }
-    
-    .queue-board {
-      width: min(92vw, 480px);
-      background: rgba(255, 255, 255, 0.92);
       border: 1px solid #000000;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-      border-radius: 12px;
-      padding: 20px;
-      margin-top: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      width: 100%;
     }
-    
-    .queue-board h2 {
-      margin: 0 0 10px;
-      font-size: 18px;
+
+    .kiosk-table {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 10px;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
     }
-    
-    .queue-serving {
+
+    .kiosk-table th,
+    .kiosk-table td {
+      width: 50%;
+      border-bottom: 1px solid #000000;
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .kiosk-table th {
+      background: #f8fafc;
       font-size: 16px;
-      margin-bottom: 12px;
-      color: #0f172a;
+      font-weight: 700;
     }
-    
-    .queue-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
+
+    .kiosk-table th:first-child,
+    .kiosk-table td:first-child {
+      border-right: 1px solid #000000;
+    }
+
+    .kiosk-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .queue-cell-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-    }
-    
-    .queue-item {
-      display: flex;
-      justify-content: space-between;
+      max-height: 220px;
+      overflow-y: auto;
       align-items: center;
-      padding: 10px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      font-size: 15px;
     }
-    
-    .queue-item.is-current {
-      border-color: #2563eb;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
-      font-weight: 700;
+
+    .serving-now {
+      font-size: 32px;
+      font-weight: 800;
+      color: #2563eb;
     }
-    
+
+    .serving-prev {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+
     .admin-controls {
       display: none;
       gap: 12px;
       justify-content: center;
-      margin-top: 16px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
-    
+
     .admin-controls.is-visible {
       display: flex;
     }
-    
+
     .admin-controls .button1 {
       padding: 10px 18px;
       font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num-display-box,
+    .place-display-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .num-big-val {
+      font-size: 110px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .num-label,
+    .place-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 4px;
+    }
+
+    .place-big-val {
+      font-size: 64px;
+      font-weight: 800;
+      color: #2563eb;
+      line-height: 1;
+    }
+
+    .guest-auth-actions {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-left: 16px;
+    }
+
+    .guest-auth-actions.is-visible {
+      display: inline-flex;
+    }
+
+    .guest-auth-actions .button1 {
+      padding: 7px 12px;
+      font-size: 13px;
       font-weight: 600;
     }
   </style>
@@ -622,6 +686,10 @@
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="guest-auth-actions" id="guestAuthActions">
+      <button type="button" class="button1" id="headerLoginBtn">Log In</button>
+      <button type="button" class="button1" id="headerSignupBtn">Sign Up</button>
+    </div>
     <div class="profile-menu-wrap" id="profileMenuWrap">
       <button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Account menu" aria-expanded="false"></button>
       <div class="profile-dropdown" id="profileDropdown" role="menu">
@@ -633,26 +701,58 @@
   </header>
 
   <main id="top">
-    <section class="kiosk-section" id="kioskSection">
-      <div class="ticket-display" id="ticketDisplay">---</div>
-      <button type="button" class="button1 btn-press-here" id="pressHereBtn">Press Here</button>
-    
-      <div class="queue-board">
-        <h2>Live Queue</h2>
-        <div class="queue-serving">Now Serving: <strong id="nowServingDisplay">None</strong></div>
-        <ul class="queue-list" id="queueList"></ul>
-    
+    <div class="kiosk-grid">
+      <div class="kiosk-left">
+        <button type="button" class="button1 btn-press-here" id="pressHereBtn">Press Here</button>
+
+        <table class="kiosk-table">
+          <thead>
+            <tr>
+              <th>Queue</th>
+              <th>Serving</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td valign="top">
+                <div class="queue-cell-list" id="queueCellList">
+                  <div>---</div>
+                </div>
+              </td>
+              <td valign="top">
+                <div class="serving-now" id="servingNowNum">---</div>
+                <div class="serving-prev" id="servingPrevNum">Previous: ---</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
         <div class="admin-controls" id="adminControls">
           <button type="button" class="button1" id="prevQueueBtn">Previous</button>
+          <button type="button" class="button1" id="clearQueueBtn">Clear Queue</button>
           <button type="button" class="button1" id="nextQueueBtn">Next</button>
         </div>
       </div>
-    </section>
+
+      <div class="kiosk-right">
+        <div class="num-display-box">
+          <div class="num-big-val" id="numBigVal">---</div>
+          <div class="num-label">&lt; number</div>
+        </div>
+
+        <div class="place-display-box">
+          <div class="place-big-val" id="placeBigVal">---</div>
+          <div class="place-label">&lt; place in queue</div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
     const USERS_STORAGE_KEY = "sqms_users_v1";
     const SESSION_STORAGE_KEY = "sqms_active_session_v1";
+    const ADMIN_EMAIL = "elmer.buado@gmail.com";
+    const QUEUE_STORAGE_KEY = "sqms_queue_state_v1";
 
     const authModal = document.getElementById("authModal");
     const guestBtn = document.getElementById("guestBtn");
@@ -670,12 +770,27 @@
     const loginError = document.getElementById("loginError");
     const backFromLoginBtn = document.getElementById("backFromLoginBtn");
 
+    const guestAuthActions = document.getElementById("guestAuthActions");
+    const headerLoginBtn = document.getElementById("headerLoginBtn");
+    const headerSignupBtn = document.getElementById("headerSignupBtn");
+
     const profileMenuWrap = document.getElementById("profileMenuWrap");
     const profileAvatarBtn = document.getElementById("profileAvatarBtn");
     const profileDropdown = document.getElementById("profileDropdown");
     const profileOption = document.getElementById("profileOption");
     const settingsOption = document.getElementById("settingsOption");
     const signOutOption = document.getElementById("signOutOption");
+
+    const pressHereBtn = document.getElementById("pressHereBtn");
+    const queueCellList = document.getElementById("queueCellList");
+    const servingNowNum = document.getElementById("servingNowNum");
+    const servingPrevNum = document.getElementById("servingPrevNum");
+    const numBigVal = document.getElementById("numBigVal");
+    const placeBigVal = document.getElementById("placeBigVal");
+    const adminControls = document.getElementById("adminControls");
+    const prevQueueBtn = document.getElementById("prevQueueBtn");
+    const clearQueueBtn = document.getElementById("clearQueueBtn");
+    const nextQueueBtn = document.getElementById("nextQueueBtn");
 
     function getUsers() {
       try {
@@ -689,22 +804,24 @@
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
     }
 
-    function setLoggedInUser(email) {
-      localStorage.setItem(SESSION_STORAGE_KEY, email);
-      profileMenuWrap.classList.add("is-visible");
-      authModal.classList.remove("is-open");
-      signupModal.classList.remove("is-open");
-      loginModal.classList.remove("is-open");
-      updateProfileUI(email);
+    function getQueueState() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY)) || {
+          lastNumber: 0,
+          currentIndex: -1,
+          items: []
+        };
+      } catch {
+        return { lastNumber: 0, currentIndex: -1, items: [] };
+      }
     }
 
-    function clearLoggedInUser() {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      profileDropdown.classList.remove("is-open");
-      profileAvatarBtn.setAttribute("aria-expanded", "false");
-      profileMenuWrap.classList.remove("is-visible");
-      authModal.classList.add("is-open");
-      updateProfileUI(null);
+    function saveQueueState(state) {
+      localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTicket(num) {
+      return String(num).padStart(3, "0");
     }
 
     function clearLoginErrors() {
@@ -726,8 +843,76 @@
       });
     }
 
+    function syncHeaderAuthState(email) {
+      const users = getUsers();
+      const account = email ? users[email] : null;
+
+      if (account) {
+        const firstInitial = (account.firstName || "").charAt(0);
+        const lastInitial = (account.lastName || "").charAt(0);
+        profileAvatarBtn.textContent = (firstInitial + lastInitial).toUpperCase() || "?";
+        profileMenuWrap.classList.add("is-visible");
+        guestAuthActions.classList.remove("is-visible");
+      } else {
+        profileAvatarBtn.textContent = "";
+        profileMenuWrap.classList.remove("is-visible");
+        guestAuthActions.classList.toggle("is-visible", !authModal.classList.contains("is-open"));
+      }
+
+      adminControls.classList.toggle(
+        "is-visible",
+        Boolean(email && email.toLowerCase() === ADMIN_EMAIL.toLowerCase())
+      );
+    }
+
+    function setLoggedInUser(email) {
+      localStorage.setItem(SESSION_STORAGE_KEY, email);
+      authModal.classList.remove("is-open");
+      signupModal.classList.remove("is-open");
+      loginModal.classList.remove("is-open");
+      syncHeaderAuthState(email);
+    }
+
+    function clearLoggedInUser() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      profileDropdown.classList.remove("is-open");
+      profileAvatarBtn.setAttribute("aria-expanded", "false");
+      authModal.classList.add("is-open");
+      syncHeaderAuthState(null);
+    }
+
+    function renderQueue() {
+      const state = getQueueState();
+      queueCellList.innerHTML = "";
+
+      servingNowNum.textContent =
+        state.currentIndex >= 0 && state.items[state.currentIndex]
+          ? state.items[state.currentIndex]
+          : "---";
+
+      servingPrevNum.textContent =
+        state.currentIndex > 0 && state.items[state.currentIndex - 1]
+          ? `Previous: ${state.items[state.currentIndex - 1]}`
+          : "Previous: ---";
+
+      const upcomingItems = state.items.slice(Math.max(0, state.currentIndex));
+      if (upcomingItems.length === 0) {
+        queueCellList.innerHTML = "<div>No tickets</div>";
+      } else {
+        upcomingItems.forEach((num) => {
+          const div = document.createElement("div");
+          div.style.fontSize = "18px";
+          div.style.fontWeight = num === state.items[state.currentIndex] ? "800" : "500";
+          div.style.color = num === state.items[state.currentIndex] ? "#2563eb" : "#0f172a";
+          div.textContent = num;
+          queueCellList.appendChild(div);
+        });
+      }
+    }
+
     guestBtn.addEventListener("click", () => {
       authModal.classList.remove("is-open");
+      syncHeaderAuthState(null);
     });
 
     signupBtn.addEventListener("click", () => {
@@ -809,6 +994,19 @@
       setLoggedInUser(emailKey);
     });
 
+    headerLoginBtn.addEventListener("click", () => {
+      clearLoginErrors();
+      loginForm.reset();
+      guestAuthActions.classList.remove("is-visible");
+      loginModal.classList.add("is-open");
+    });
+
+    headerSignupBtn.addEventListener("click", () => {
+      signupForm.reset();
+      guestAuthActions.classList.remove("is-visible");
+      signupModal.classList.add("is-open");
+    });
+
     profileAvatarBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const isOpen = profileDropdown.classList.toggle("is-open");
@@ -824,140 +1022,66 @@
 
     signOutOption.addEventListener("click", clearLoggedInUser);
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
-      const users = getUsers();
-      if (activeEmail && users[activeEmail]) {
-        profileMenuWrap.classList.add("is-visible");
-        authModal.classList.remove("is-open");
-        updateProfileUI(activeEmail);
-      } else {
-        authModal.classList.add("is-open");
-      }
-      renderQueue();
-    });
-    const ADMIN_EMAIL = "elmer.buado@gmail.com";
-    const QUEUE_STORAGE_KEY = "sqms_queue_state_v1";
-    
-    const ticketDisplay = document.getElementById("ticketDisplay");
-    const pressHereBtn = document.getElementById("pressHereBtn");
-    const nowServingDisplay = document.getElementById("nowServingDisplay");
-    const queueList = document.getElementById("queueList");
-    const adminControls = document.getElementById("adminControls");
-    const prevQueueBtn = document.getElementById("prevQueueBtn");
-    const nextQueueBtn = document.getElementById("nextQueueBtn");
-    
-    function getQueueState() {
-      try {
-        return JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY)) || {
-          lastNumber: 0,
-          currentIndex: -1,
-          items: []
-        };
-      } catch {
-        return { lastNumber: 0, currentIndex: -1, items: [] };
-      }
-    }
-    
-    function saveQueueState(state) {
-      localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(state));
-    }
-    
-    function formatTicket(num) {
-      return String(num).padStart(3, "0");
-    }
-    
-    function updateProfileUI(email) {
-      const users = getUsers();
-      const account = email ? users[email] : null;
-    
-      if (account) {
-        const firstInitial = (account.firstName || "").charAt(0);
-        const lastInitial = (account.lastName || "").charAt(0);
-        profileAvatarBtn.textContent = (firstInitial + lastInitial).toUpperCase() || "?";
-      } else {
-        profileAvatarBtn.textContent = "";
-      }
-    
-      if (email && email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        adminControls.classList.add("is-visible");
-      } else {
-        adminControls.classList.remove("is-visible");
-      }
-    }
-    
-    function renderQueue() {
-      const state = getQueueState();
-      queueList.innerHTML = "";
-    
-      if (state.currentIndex >= 0 && state.items[state.currentIndex]) {
-        const current = state.items[state.currentIndex];
-        nowServingDisplay.textContent = `#${current.ticket} (${current.holder})`;
-      } else {
-        nowServingDisplay.textContent = "None";
-      }
-    
-      if (state.items.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "queue-item";
-        empty.textContent = "No numbers in queue yet.";
-        queueList.appendChild(empty);
-        return;
-      }
-    
-      state.items.forEach((item, index) => {
-        const li = document.createElement("li");
-        li.className = "queue-item" + (index === state.currentIndex ? " is-current" : "");
-        const position = index + 1;
-        li.innerHTML = `<span>#${item.ticket} — ${item.holder}</span><span>Place #${position}</span>`;
-        queueList.appendChild(li);
-      });
-    }
-    
     pressHereBtn.addEventListener("click", () => {
       const state = getQueueState();
       if (state.lastNumber >= 999) {
-        ticketDisplay.textContent = "999 (MAX)";
+        alert("Maximum queue limit reached (999)");
         return;
       }
-    
+
       state.lastNumber += 1;
       const ticket = formatTicket(state.lastNumber);
-    
-      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
-      const users = getUsers();
-      const account = activeEmail ? users[activeEmail] : null;
-      const holder = account ? `${account.firstName} ${account.lastName}`.trim() : "Guest";
-    
-      state.items.push({ ticket, holder });
-      if (state.currentIndex === -1) {
-        state.currentIndex = 0;
-      }
-    
+      state.items.push(ticket);
+      if (state.currentIndex === -1) state.currentIndex = 0;
+
       saveQueueState(state);
-      ticketDisplay.textContent = ticket;
+      numBigVal.textContent = ticket;
+      const placeInQueue = state.items.length - Math.max(0, state.currentIndex);
+      placeBigVal.textContent = `#${String(placeInQueue).padStart(2, "0")}`;
       renderQueue();
     });
-    
+
     nextQueueBtn.addEventListener("click", () => {
       const state = getQueueState();
-      if (state.items.length === 0) return;
       if (state.currentIndex < state.items.length - 1) {
         state.currentIndex += 1;
         saveQueueState(state);
         renderQueue();
       }
     });
-    
+
     prevQueueBtn.addEventListener("click", () => {
       const state = getQueueState();
-      if (state.items.length === 0) return;
       if (state.currentIndex > 0) {
         state.currentIndex -= 1;
         saveQueueState(state);
         renderQueue();
       }
     });
+
+    clearQueueBtn.addEventListener("click", () => {
+      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (!activeEmail || activeEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return;
+
+      localStorage.removeItem(QUEUE_STORAGE_KEY);
+      numBigVal.textContent = "---";
+      placeBigVal.textContent = "---";
+      renderQueue();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
+      const users = getUsers();
+      if (activeEmail && users[activeEmail]) {
+        authModal.classList.remove("is-open");
+        syncHeaderAuthState(activeEmail);
+      } else {
+        authModal.classList.add("is-open");
+        syncHeaderAuthState(null);
+      }
+      renderQueue();
+    });
+
     const header = document.getElementById("siteHeader");
     let lastScrollY = window.scrollY;
     let ticking = false;
