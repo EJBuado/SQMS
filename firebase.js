@@ -9,7 +9,6 @@ const firebaseConfig = {
   appId: "1:402735034603:web:1294e41debde18547a0eae"
 };
 
-// Optional: Add your EmailJS credentials from emailjs.com to send live turn emails on GitHub Pages
 const EMAILJS_PUBLIC_KEY = "eF9egUOUBrNnotBuT";
 const EMAILJS_SERVICE_ID = "service_q09y5n7";
 const EMAILJS_TEMPLATE_ID = "template_4x2xdyn";
@@ -33,6 +32,7 @@ const pressBtn = document.getElementById("pressHereBtn");
 
 const normalQueueSection = document.getElementById("normalQueueSection");
 const priorityQueueSection = document.getElementById("priorityQueueSection");
+const remindInlineBoxEl = document.querySelector(".remind-inline-box");
 
 const queueListEl = document.getElementById("queueCellList");
 const servingNowEl = document.getElementById("servingNowNum");
@@ -99,6 +99,17 @@ function getGuestPass() {
   } catch {
     return null;
   }
+}
+
+function ensureGuestPassOnLoad() {
+  const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+  const existingPass = getGuestPass();
+  if (existingPass) return existingPass;
+  if (!email) return null;
+  const token = "gp_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const record = { token, deviceId: getDeviceId(), expiresAt: Date.now() + GUEST_TTL_MS };
+  localStorage.setItem(GUEST_PASS_KEY, JSON.stringify(record));
+  return record;
 }
 
 function userActorId(email) {
@@ -183,6 +194,51 @@ function findTicketInfo(state, candidateIds) {
   return null;
 }
 
+async function migrateGuestTicketToUser(email) {
+  const guestId = getDeviceId();
+  const uId = userActorId(email);
+  await runTransaction(ref(db, "queue"), (curr) => {
+    if (!curr) return curr;
+    const s = normalizeState(curr);
+
+    const guestTicket =
+      (s.actorTicket[guestId] && s.holders[s.actorTicket[guestId]] === guestId
+        ? s.actorTicket[guestId]
+        : null) || Object.keys(s.holders).find((t) => s.holders[t] === guestId) || null;
+
+    if (!guestTicket) return curr;
+
+    const existingUserTicket =
+      (s.actorTicket[uId] && s.holders[s.actorTicket[uId]] === uId
+        ? s.actorTicket[uId]
+        : null) || Object.keys(s.holders).find((t) => s.holders[t] === uId) || null;
+
+    if (existingUserTicket && existingUserTicket !== guestTicket) {
+      const nIdx = s.normal.items.indexOf(guestTicket);
+      if (nIdx !== -1) {
+        s.normal.items.splice(nIdx, 1);
+        if (s.normal.currentIndex > nIdx) s.normal.currentIndex -= 1;
+        if (s.normal.currentIndex >= s.normal.items.length) s.normal.currentIndex = s.normal.items.length - 1;
+      }
+      const pIdx = s.priority.items.indexOf(guestTicket);
+      if (pIdx !== -1) {
+        s.priority.items.splice(pIdx, 1);
+        if (s.priority.currentIndex > pIdx) s.priority.currentIndex -= 1;
+        if (s.priority.currentIndex >= s.priority.items.length) s.priority.currentIndex = s.priority.items.length - 1;
+      }
+      delete s.holders[guestTicket];
+      delete s.actorTicket[guestId];
+      delete s.reminders[guestTicket];
+      return s;
+    }
+
+    s.holders[guestTicket] = uId;
+    s.actorTicket[uId] = guestTicket;
+    delete s.actorTicket[guestId];
+    return s;
+  });
+}
+
 function renderLane(laneState, listEl, servingEl, prevEl, windowEl) {
   const serving = laneState.currentIndex >= 0 ? laneState.items[laneState.currentIndex] : null;
   servingEl.textContent = serving || "---";
@@ -211,17 +267,20 @@ function renderLane(laneState, listEl, servingEl, prevEl, windowEl) {
 function syncVisibility() {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   const isAdmin = email === ADMIN;
-  const isPriority = isPriorityUser(getActiveAccount());
+  const isPriority = !isAdmin && isPriorityUser(getActiveAccount());
 
   if (isAdmin) {
     normalQueueSection.style.display = "block";
     priorityQueueSection.classList.add("is-visible");
+    remindInlineBoxEl?.classList.add("is-hidden");
   } else if (isPriority) {
     normalQueueSection.style.display = "none";
     priorityQueueSection.classList.add("is-visible");
+    remindInlineBoxEl?.classList.remove("is-hidden");
   } else {
     normalQueueSection.style.display = "block";
     priorityQueueSection.classList.remove("is-visible");
+    remindInlineBoxEl?.classList.remove("is-hidden");
   }
 
   adminControlsEl.classList.toggle("is-visible", isAdmin);
@@ -256,7 +315,7 @@ function drawQueue(raw) {
 }
 
 async function sendTurnEmailNotification(toEmail, ticket, windowNum) {
-  if (!toEmail || EMAILJS_PUBLIC_KEY === "eF9egUOUBrNnotBuT") return;
+  if (!toEmail || !EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === "YOUR_EMAILJS_PUBLIC_KEY") return;
 
   let userName = toEmail.split("@")[0];
   try {
@@ -294,7 +353,7 @@ async function claimTicket(withEmailReminder) {
   const candidateIds = getCandidateActorIds();
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   const primaryId = email ? userActorId(email) : getDeviceId();
-  const lane = isPriorityUser(getActiveAccount()) ? "priority" : "normal";
+  const lane = email !== ADMIN && isPriorityUser(getActiveAccount()) ? "priority" : "normal";
 
   isClaimingTicket = true;
   try {
@@ -353,6 +412,9 @@ async function advanceLane(lane, delta) {
     }
   }
 }
+
+ensureGuestPassOnLoad();
+syncVisibility();
 
 onValue(ref(db, "queue"), (snap) => drawQueue(snap.val()));
 
@@ -481,16 +543,23 @@ signupFormEl.addEventListener("submit", async (e) => {
   localStorage.setItem(SESSION_KEY, email);
 
   await set(ref(db, `users/${encodeEmail(email)}`), record);
+  await migrateGuestTicketToUser(email);
 
   signupFormEl.reset();
   signupModalEl.classList.remove("is-open");
   authModalEl.classList.remove("is-open");
+  profileWrapEl.classList.add("is-visible");
+  guestAuthEl.classList.remove("is-visible");
+  const fi = (record.firstName || "").charAt(0);
+  const li = (record.lastName || "").charAt(0);
+  profileAvatarEl.textContent = (fi + li).toUpperCase() || "?";
 
   if (pendingReminderChoice) {
     pendingReminderChoice = false;
     await claimTicket(true);
   }
 
+  syncVisibility();
   drawQueue(latestQueue);
 }, true);
 
@@ -500,9 +569,15 @@ loginFormEl.addEventListener("submit", async (e) => {
 
   const email = loginEmailEl.value.trim().toLowerCase();
   const password = loginPasswordEl.value;
-  const snap = await get(ref(db, `users/${encodeEmail(email)}`));
+  let account = null;
+
+  try {
+    const snap = await get(ref(db, `users/${encodeEmail(email)}`));
+    if (snap.exists()) account = snap.val();
+  } catch {}
+
   const users = JSON.parse(localStorage.getItem("sqms_users_v1") || "{}");
-  const account = snap.exists() ? snap.val() : users[email];
+  if (!account) account = users[email] || null;
 
   if (!account) {
     loginEmailEl.classList.add("is-error");
@@ -520,6 +595,8 @@ loginFormEl.addEventListener("submit", async (e) => {
   localStorage.setItem("sqms_users_v1", JSON.stringify(users));
   localStorage.setItem(SESSION_KEY, email);
 
+  await migrateGuestTicketToUser(email);
+
   loginModalEl.classList.remove("is-open");
   authModalEl.classList.remove("is-open");
   profileWrapEl.classList.add("is-visible");
@@ -528,5 +605,6 @@ loginFormEl.addEventListener("submit", async (e) => {
   const li = (account.lastName || "").charAt(0);
   profileAvatarEl.textContent = (fi + li).toUpperCase() || "?";
 
+  syncVisibility();
   drawQueue(latestQueue);
 }, true);
