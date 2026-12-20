@@ -3,8 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SQMS</title>
+  <title>Smart Queue Management System</title>
   <style>
+    .profile-menu-wrap {
+    position: relative;
+    display: none;
+    margin-left: 16px;
+    }
+    
+    .profile-menu-wrap.is-visible {
+      display: inline-flex;
+      align-items: center;
+    }
+    
+    .profile-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid #000000;
+      background: #e2e8f0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      transition: transform 0.18s ease;
+    }
+    
+    .profile-avatar:hover {
+      transform: scale(1.06);
+    }
+    
+    .profile-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 150px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 8px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 1500;
+    }
+    
+    .profile-dropdown.is-open {
+      display: flex;
+    }
+    
+    .profile-dropdown button {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    
+    .profile-dropdown button:hover {
+      background: #f1f5f9;
+    }
+    
+    .profile-dropdown .btn-signout:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    
+    .login-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 2200;
+      padding: 16px;
+    }
+    
+    .login-backdrop.is-open {
+      display: flex;
+    }
+    
+    .login-card {
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 10px;
+      padding: 24px;
+      width: min(92vw, 380px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .login-card h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .login-field label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .login-field input {
+      padding: 9px 11px;
+      border: 1px solid #000000;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    
+    .login-field input.is-error {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22), 0 4px 12px rgba(220, 38, 38, 0.35);
+    }
+    
+    .login-error {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #dc2626;
+    }
+    
+    .login-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    
+    .btn-login-submit {
+      flex: 1;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    
+    .btn-login-submit:hover {
+      transform: scale(1.04);
+    }
+    
+    .btn-login-back {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    
+    .btn-login-back:hover {
+      transform: scale(1.04);
+    }
     .btn-login {
       background: #ffffff;
       color: #000000;
@@ -302,6 +475,28 @@
         </div>
       </form>
     </div>
+    <div class="login-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <form class="login-card" id="loginForm" novalidate>
+        <h2 id="loginTitle">Log In</h2>
+    
+        <div class="login-field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" name="loginEmail" required />
+        </div>
+    
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" name="loginPassword" required />
+        </div>
+    
+        <div class="login-error" id="loginError" aria-live="polite"></div>
+    
+        <div class="login-actions">
+          <button type="button" class="btn-login-back" id="backFromLoginBtn">Back</button>
+          <button type="submit" class="btn-login-submit">Log In</button>
+        </div>
+      </form>
+    </div>
   <header class="site-header" id="siteHeader">
     <strong>SQMS</strong>
     <nav>
@@ -309,6 +504,14 @@
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
+    <div class="profile-menu-wrap" id="profileMenuWrap">
+      <button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Account menu" aria-expanded="false"></button>
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <button type="button" role="menuitem" id="profileOption">Profile</button>
+        <button type="button" role="menuitem" id="settingsOption">Settings</button>
+        <button type="button" role="menuitem" class="btn-signout" id="signOutOption">Sign Out</button>
+      </div>
+    </div>
   </header>
 
   <main id="top">
@@ -317,6 +520,165 @@
   </main>
 
   <script>
+    const USERS_STORAGE_KEY = "sqms_users_v1";
+    const SESSION_STORAGE_KEY = "sqms_active_session_v1";
+    
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const loginEmailInput = document.getElementById("loginEmail");
+    const loginPasswordInput = document.getElementById("loginPassword");
+    const loginError = document.getElementById("loginError");
+    const backFromLoginBtn = document.getElementById("backFromLoginBtn");
+    
+    const profileMenuWrap = document.getElementById("profileMenuWrap");
+    const profileAvatarBtn = document.getElementById("profileAvatarBtn");
+    const profileDropdown = document.getElementById("profileDropdown");
+    const profileOption = document.getElementById("profileOption");
+    const settingsOption = document.getElementById("settingsOption");
+    const signOutOption = document.getElementById("signOutOption");
+    
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+    
+    function saveUsers(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    }
+    
+    function setLoggedInUser(email) {
+      localStorage.setItem(SESSION_STORAGE_KEY, email);
+      profileMenuWrap.classList.add("is-visible");
+      authModal.classList.remove("is-open");
+      signupModal.classList.remove("is-open");
+      loginModal.classList.remove("is-open");
+    }
+    
+    function clearLoggedInUser() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      profileDropdown.classList.remove("is-open");
+      profileAvatarBtn.setAttribute("aria-expanded", "false");
+      profileMenuWrap.classList.remove("is-visible");
+      authModal.classList.add("is-open");
+    }
+    
+    function clearLoginErrors() {
+      loginEmailInput.classList.remove("is-error");
+      loginPasswordInput.classList.remove("is-error");
+      loginError.textContent = "";
+    }
+    
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file || file.size === 0) {
+          resolve(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, type: file.type, dataUrl: reader.result });
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+    
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!signupForm.reportValidity()) return;
+    
+      const emailKey = document.getElementById("email").value.trim().toLowerCase();
+      const disabilityFile = document.getElementById("disabilityProof").files[0];
+      const disabilityProof = await readFileAsDataUrl(disabilityFile);
+    
+      const users = getUsers();
+      const record = {
+        loginKey: emailKey,
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+        email: emailKey,
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        mobileNumber: document.getElementById("mobileNumber").value.trim(),
+        dob: document.getElementById("dob").value,
+        address: document.getElementById("address").value.trim() || null,
+        disabilityProof
+      };
+    
+      users[emailKey] = record;
+      saveUsers(users);
+      signupForm.reset();
+      setLoggedInUser(emailKey);
+    });
+    
+    loginBtn.addEventListener("click", () => {
+      clearLoginErrors();
+      loginForm.reset();
+      authModal.classList.remove("is-open");
+      loginModal.classList.add("is-open");
+    });
+    
+    backFromLoginBtn.addEventListener("click", () => {
+      clearLoginErrors();
+      loginModal.classList.remove("is-open");
+      authModal.classList.add("is-open");
+    });
+    
+    [loginEmailInput, loginPasswordInput].forEach((input) => {
+      input.addEventListener("input", clearLoginErrors);
+    });
+    
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearLoginErrors();
+    
+      const emailKey = loginEmailInput.value.trim().toLowerCase();
+      const passwordValue = loginPasswordInput.value;
+      const users = getUsers();
+      const account = users[emailKey];
+    
+      if (!account) {
+        loginEmailInput.classList.add("is-error");
+        loginPasswordInput.classList.add("is-error");
+        loginError.textContent = "Email is not recognized.";
+        return;
+      }
+    
+      if (account.password !== passwordValue) {
+        loginPasswordInput.classList.add("is-error");
+        loginError.textContent = "Incorrect password.";
+        return;
+      }
+    
+      setLoggedInUser(emailKey);
+    });
+    
+    profileAvatarBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = profileDropdown.classList.toggle("is-open");
+      profileAvatarBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+    
+    document.addEventListener("click", (e) => {
+      if (!profileMenuWrap.contains(e.target)) {
+        profileDropdown.classList.remove("is-open");
+        profileAvatarBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    
+    signOutOption.addEventListener("click", clearLoggedInUser);
+    
+    window.addEventListener("DOMContentLoaded", () => {
+      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
+      const users = getUsers();
+      if (activeEmail && users[activeEmail]) {
+        profileMenuWrap.classList.add("is-visible");
+        authModal.classList.remove("is-open");
+      } else {
+        authModal.classList.add("is-open");
+      }
+    });
     const loginBtn = document.getElementById("loginBtn");
 
     loginBtn.addEventListener("click", () => {
