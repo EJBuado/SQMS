@@ -3,22 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Website</title>
+  <title>SQMS</title>
   <style>
+    :root {
+      --header-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      background-image: url("bg.png");
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      padding-top: var(--header-height);
+      min-height: 220vh; /* extra height just so you can test scrolling */
+      background: radial-gradient(circle at center, #dff4ff 0%, #9ad9ff 55%, #5db8ff 100%);
       background-attachment: fixed;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-height);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      transform: translateY(0);
+      transition: transform 0.25s ease;
+      z-index: 1000;
+    }
+
+    .site-header.is-hidden {
+      transform: translateY(-100%);
+    }
+
+    .site-header nav a {
+      margin-left: 16px;
+      text-decoration: none;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px;
     }
   </style>
 </head>
 <body>
-  <h1>Hi! This is my website.</h1>
-  <p>Now with a custom background.</p>
+  <header class="site-header" id="siteHeader">
+    <strong>SQMS</strong>
+    <nav>
+      <a href="#top">Home</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <h1>Scroll down to hide the header</h1>
+    <p>Scroll back up anywhere on the page and it returns.</p>
+  </main>
+
+  <script>
+    const header = document.getElementById("siteHeader");
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+    const threshold = 10; // ignores tiny jittery scrolls
+
+    function updateHeader() {
+      const currentY = window.scrollY;
+
+      if (currentY <= varHeaderOffset()) {
+        header.classList.remove("is-hidden");
+      } else if (Math.abs(currentY - lastScrollY) >= threshold) {
+        if (currentY > lastScrollY) {
+          header.classList.add("is-hidden"); // scrolling down
+        } else {
+          header.classList.remove("is-hidden"); // scrolling up
+        }
+        lastScrollY = currentY;
+      }
+
+      ticking = false;
+    }
+
+    function varHeaderOffset() {
+      return header.offsetHeight;
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeader);
+        ticking = true;
+      }
+    }, { passive: true });
+  </script>
 </body>
 </html>
