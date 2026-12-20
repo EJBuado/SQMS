@@ -684,4 +684,248 @@
       .serving-now {
         font-size: 26px;
       }
+        /* Modal Close X Button */
+    .signup-card,
+    .remind-card {
+      position: relative;
     }
+    
+    .modal-close-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 24px;
+      line-height: 1;
+      color: #475569;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-close-x:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    
+    /* Reminder Pop-up Modal */
+    .remind-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 2050;
+      padding: 16px;
+    }
+    
+    .remind-backdrop.is-open {
+      display: flex;
+    }
+    
+    .remind-card {
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 10px;
+      padding: 28px 24px 24px;
+      width: min(92vw, 360px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+    
+    .remind-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #64748b;
+      padding-right: 20px;
+    }
+    
+    .remind-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .btn-remind-blue {
+      border: 1px solid #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      width: 100%;
+    }
+    
+    .btn-remind-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .btn-remind-disabled:hover {
+      transform: none;
+    }
+    
+    /* 3-Column Fixed-Height Scrollable Queue Table */
+    .kiosk-table {
+      table-layout: fixed;
+    }
+    
+    .kiosk-table th,
+    .kiosk-table td {
+      width: 33.333%;
+      border-right: 1px solid #000000;
+      padding: 12px 8px;
+      vertical-align: top;
+    }
+    
+    .kiosk-table th:last-child,
+    .kiosk-table td:last-child {
+      border-right: none;
+    }
+    
+    .queue-cell-list {
+      height: 220px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      padding-right: 4px;
+    }
+    
+    .serving-window {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    
+    /* Priority Queue Section */
+    .priority-section {
+      display: none;
+      margin-top: 16px;
+    }
+    
+    .priority-section.is-visible {
+      display: block;
+    }
+    
+    .queue-section-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    
+    .kiosk-table-priority th {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    
+    /* Outside Reminder Checkboxes */
+    .remind-inline-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #000000;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .remind-inline-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+    }
+    
+    .remind-inline-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .remind-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    
+    .remind-check.is-disabled {
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    
+    /* Admin Window Number Input */
+    .admin-next-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .admin-window-input {
+      width: 72px;
+      padding: 9px 8px;
+      border: 1px solid #000000;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      background: #ffffff;
+    }
+    
+    .admin-priority-controls {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    
+    /* Mobile Adaptation */
+    @media (max-width: 768px) {
+      .queue-cell-list {
+        height: 170px;
+        max-height: 170px;
+      }
+    
+      .kiosk-table th {
+        font-size: 13px;
+        padding: 10px 4px;
+      }
+    
+      .serving-now {
+        font-size: 22px;
+      }
+    
+      .serving-window {
+        font-size: 15px;
+      }
+    
+      .admin-controls .button1 {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+    
+      .admin-window-input {
+        width: 64px;
+        padding: 7px 6px;
+        font-size: 13px;
+      }
+    }
+ }
