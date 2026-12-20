@@ -108,6 +108,12 @@
   </style>
 </head>
 <body>
+    <div class="auth-backdrop is-open" id="authModal">
+    <div class="auth-modal" role="dialog" aria-modal="true">
+      <button type="button" class="btn-guest" id="guestBtn">Continue as Guest</button>
+      <button type="button" class="btn-signup" id="signupBtn">Sign Up</button>
+    </div>
+    </div>
   <header class="site-header" id="siteHeader">
     <strong>SQMS</strong>
     <nav>
@@ -123,6 +129,18 @@
   </main>
 
   <script>
+    const authModal = document.getElementById("authModal");
+    const guestBtn = document.getElementById("guestBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    
+    guestBtn.addEventListener("click", () => {
+      authModal.classList.remove("is-open");
+    });
+    
+    signupBtn.addEventListener("click", () => {
+      authModal.classList.remove("is-open");
+    });
+    
     const header = document.getElementById("siteHeader");
     let lastScrollY = window.scrollY;
     let ticking = false;
