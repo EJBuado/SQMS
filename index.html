@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SQMS</title>
   <style>
+    .btn-login {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    
+    .btn-login:hover {
+      transform: scale(1.04);
+    }
     .btn-guest,
     .btn-signup {
       transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -224,6 +240,7 @@
     <div class="auth-modal" role="dialog" aria-modal="true">
       <button type="button" class="btn-guest" id="guestBtn">Continue as Guest</button>
       <button type="button" class="btn-signup" id="signupBtn">Sign Up</button>
+      <button type="button" class="btn-login" id="loginBtn">Log In</button>
     </div>
     </div>
     <div class="signup-backdrop" id="signupModal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
@@ -300,6 +317,11 @@
   </main>
 
   <script>
+    const loginBtn = document.getElementById("loginBtn");
+
+    loginBtn.addEventListener("click", () => {
+      authModal.classList.remove("is-open");
+    });
     const signupModal = document.getElementById("signupModal");
     const signupForm = document.getElementById("signupForm");
     const backToAuthBtn = document.getElementById("backToAuthBtn");
