@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -585,6 +586,7 @@
       font-size: 13px;
       font-weight: 600;
     }
+
     @keyframes ticketPulse {
       0% {
         transform: scale(1);
@@ -602,14 +604,14 @@
         text-shadow: none;
       }
     }
-    
+
     .num-big-val.is-pulsing {
       animation: ticketPulse 0.7s ease-in-out 2;
     }
   </style>
 </head>
 <body>
-  <div class="auth-backdrop is-open" id="authModal">
+  <div class="auth-backdrop" id="authModal">
     <div class="auth-modal" role="dialog" aria-modal="true">
       <button type="button" class="btn-guest" id="guestBtn">Continue as Guest</button>
       <button type="button" class="btn-signup" id="signupBtn">Sign Up</button>
@@ -760,7 +762,7 @@
           <div class="num-big-val" id="numBigVal">---</div>
           <div class="num-label">Queue Number</div>
         </div>
-        
+
         <div class="place-display-box">
           <div class="place-big-val" id="placeBigVal">---</div>
           <div class="place-label">Place in Queue</div>
@@ -772,8 +774,10 @@
   <script>
     const USERS_STORAGE_KEY = "sqms_users_v1";
     const SESSION_STORAGE_KEY = "sqms_active_session_v1";
+    const GUEST_PASS_KEY = "sqms_guest_pass_v1";
+    const DEVICE_STORAGE_KEY = "sqms_device_id_v1";
+    const GUEST_TTL_MS = 24 * 60 * 60 * 1000;
     const ADMIN_EMAIL = "elmer.buado@gmail.com";
-    const QUEUE_STORAGE_KEY = "sqms_queue_state_v1";
 
     const authModal = document.getElementById("authModal");
     const guestBtn = document.getElementById("guestBtn");
@@ -798,20 +802,8 @@
     const profileMenuWrap = document.getElementById("profileMenuWrap");
     const profileAvatarBtn = document.getElementById("profileAvatarBtn");
     const profileDropdown = document.getElementById("profileDropdown");
-    const profileOption = document.getElementById("profileOption");
-    const settingsOption = document.getElementById("settingsOption");
     const signOutOption = document.getElementById("signOutOption");
-
-    const pressHereBtn = document.getElementById("pressHereBtn");
-    const queueCellList = document.getElementById("queueCellList");
-    const servingNowNum = document.getElementById("servingNowNum");
-    const servingPrevNum = document.getElementById("servingPrevNum");
-    const numBigVal = document.getElementById("numBigVal");
-    const placeBigVal = document.getElementById("placeBigVal");
     const adminControls = document.getElementById("adminControls");
-    const prevQueueBtn = document.getElementById("prevQueueBtn");
-    const clearQueueBtn = document.getElementById("clearQueueBtn");
-    const nextQueueBtn = document.getElementById("nextQueueBtn");
 
     function getUsers() {
       try {
@@ -825,24 +817,38 @@
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
     }
 
-    function getQueueState() {
+    function getOrCreateDeviceId() {
+      let d = localStorage.getItem(DEVICE_STORAGE_KEY);
+      if (!d) {
+        d = "g_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(DEVICE_STORAGE_KEY, d);
+      }
+      return d;
+    }
+
+    function getGuestPass() {
       try {
-        return JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY)) || {
-          lastNumber: 0,
-          currentIndex: -1,
-          items: []
-        };
+        const raw = JSON.parse(localStorage.getItem(GUEST_PASS_KEY) || "null");
+        if (!raw || !raw.expiresAt) return null;
+        if (Date.now() > raw.expiresAt) {
+          localStorage.removeItem(GUEST_PASS_KEY);
+          return null;
+        }
+        return raw;
       } catch {
-        return { lastNumber: 0, currentIndex: -1, items: [] };
+        return null;
       }
     }
 
-    function saveQueueState(state) {
-      localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function formatTicket(num) {
-      return String(num).padStart(3, "0");
+    function grantGuestPass() {
+      const token = "gp_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const record = {
+        token,
+        deviceId: getOrCreateDeviceId(),
+        expiresAt: Date.now() + GUEST_TTL_MS
+      };
+      localStorage.setItem(GUEST_PASS_KEY, JSON.stringify(record));
+      return record;
     }
 
     function clearLoginErrors() {
@@ -867,6 +873,7 @@
     function syncHeaderAuthState(email) {
       const users = getUsers();
       const account = email ? users[email] : null;
+      const guestPass = getGuestPass();
 
       if (account) {
         const firstInitial = (account.firstName || "").charAt(0);
@@ -877,7 +884,7 @@
       } else {
         profileAvatarBtn.textContent = "";
         profileMenuWrap.classList.remove("is-visible");
-        guestAuthActions.classList.toggle("is-visible", !authModal.classList.contains("is-open"));
+        guestAuthActions.classList.toggle("is-visible", Boolean(guestPass) && !authModal.classList.contains("is-open"));
       }
 
       adminControls.classList.toggle(
@@ -886,52 +893,25 @@
       );
     }
 
-    function setLoggedInUser(email) {
-      localStorage.setItem(SESSION_STORAGE_KEY, email);
-      authModal.classList.remove("is-open");
-      signupModal.classList.remove("is-open");
-      loginModal.classList.remove("is-open");
-      syncHeaderAuthState(email);
-    }
+    function applyAuthGate() {
+      const activeEmail = (localStorage.getItem(SESSION_STORAGE_KEY) || "").toLowerCase();
+      const users = getUsers();
+      const guestPass = getGuestPass();
 
-    function clearLoggedInUser() {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      profileDropdown.classList.remove("is-open");
-      profileAvatarBtn.setAttribute("aria-expanded", "false");
-      authModal.classList.add("is-open");
-      syncHeaderAuthState(null);
-    }
-
-    function renderQueue() {
-      const state = getQueueState();
-      queueCellList.innerHTML = "";
-
-      servingNowNum.textContent =
-        state.currentIndex >= 0 && state.items[state.currentIndex]
-          ? state.items[state.currentIndex]
-          : "---";
-
-      servingPrevNum.textContent =
-        state.currentIndex > 0 && state.items[state.currentIndex - 1]
-          ? `Previous: ${state.items[state.currentIndex - 1]}`
-          : "Previous: ---";
-
-      const upcomingItems = state.items.slice(Math.max(0, state.currentIndex));
-      if (upcomingItems.length === 0) {
-        queueCellList.innerHTML = "<div>No tickets</div>";
+      if (activeEmail && users[activeEmail]) {
+        authModal.classList.remove("is-open");
+        syncHeaderAuthState(activeEmail);
+      } else if (guestPass) {
+        authModal.classList.remove("is-open");
+        syncHeaderAuthState(null);
       } else {
-        upcomingItems.forEach((num) => {
-          const div = document.createElement("div");
-          div.style.fontSize = "18px";
-          div.style.fontWeight = num === state.items[state.currentIndex] ? "800" : "500";
-          div.style.color = num === state.items[state.currentIndex] ? "#2563eb" : "#0f172a";
-          div.textContent = num;
-          queueCellList.appendChild(div);
-        });
+        authModal.classList.add("is-open");
+        syncHeaderAuthState(null);
       }
     }
 
     guestBtn.addEventListener("click", () => {
+      grantGuestPass();
       authModal.classList.remove("is-open");
       syncHeaderAuthState(null);
     });
@@ -943,34 +923,7 @@
 
     backToAuthBtn.addEventListener("click", () => {
       signupModal.classList.remove("is-open");
-      authModal.classList.add("is-open");
-    });
-
-    signupForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!signupForm.reportValidity()) return;
-
-      const emailKey = document.getElementById("email").value.trim().toLowerCase();
-      const disabilityFile = document.getElementById("disabilityProof").files[0];
-      const disabilityProof = await readFileAsDataUrl(disabilityFile);
-
-      const users = getUsers();
-      users[emailKey] = {
-        loginKey: emailKey,
-        username: document.getElementById("username").value.trim(),
-        password: document.getElementById("password").value,
-        email: emailKey,
-        firstName: document.getElementById("firstName").value.trim(),
-        lastName: document.getElementById("lastName").value.trim(),
-        mobileNumber: document.getElementById("mobileNumber").value.trim(),
-        dob: document.getElementById("dob").value,
-        address: document.getElementById("address").value.trim() || null,
-        disabilityProof
-      };
-
-      saveUsers(users);
-      signupForm.reset();
-      setLoggedInUser(emailKey);
+      applyAuthGate();
     });
 
     loginBtn.addEventListener("click", () => {
@@ -983,48 +936,21 @@
     backFromLoginBtn.addEventListener("click", () => {
       clearLoginErrors();
       loginModal.classList.remove("is-open");
-      authModal.classList.add("is-open");
+      applyAuthGate();
     });
 
     [loginEmailInput, loginPasswordInput].forEach((input) => {
       input.addEventListener("input", clearLoginErrors);
     });
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      clearLoginErrors();
-
-      const emailKey = loginEmailInput.value.trim().toLowerCase();
-      const passwordValue = loginPasswordInput.value;
-      const users = getUsers();
-      const account = users[emailKey];
-
-      if (!account) {
-        loginEmailInput.classList.add("is-error");
-        loginPasswordInput.classList.add("is-error");
-        loginError.textContent = "Email is not recognized.";
-        return;
-      }
-
-      if (account.password !== passwordValue) {
-        loginPasswordInput.classList.add("is-error");
-        loginError.textContent = "Incorrect password.";
-        return;
-      }
-
-      setLoggedInUser(emailKey);
-    });
-
     headerLoginBtn.addEventListener("click", () => {
       clearLoginErrors();
       loginForm.reset();
-      guestAuthActions.classList.remove("is-visible");
       loginModal.classList.add("is-open");
     });
 
     headerSignupBtn.addEventListener("click", () => {
       signupForm.reset();
-      guestAuthActions.classList.remove("is-visible");
       signupModal.classList.add("is-open");
     });
 
@@ -1041,66 +967,15 @@
       }
     });
 
-    signOutOption.addEventListener("click", clearLoggedInUser);
-
-    pressHereBtn.addEventListener("click", () => {
-      const state = getQueueState();
-      if (state.lastNumber >= 999) {
-        alert("Maximum queue limit reached (999)");
-        return;
-      }
-
-      state.lastNumber += 1;
-      const ticket = formatTicket(state.lastNumber);
-      state.items.push(ticket);
-      if (state.currentIndex === -1) state.currentIndex = 0;
-
-      saveQueueState(state);
-      numBigVal.textContent = ticket;
-      const placeInQueue = state.items.length - Math.max(0, state.currentIndex);
-      placeBigVal.textContent = `#${String(placeInQueue).padStart(2, "0")}`;
-      renderQueue();
-    });
-
-    nextQueueBtn.addEventListener("click", () => {
-      const state = getQueueState();
-      if (state.currentIndex < state.items.length - 1) {
-        state.currentIndex += 1;
-        saveQueueState(state);
-        renderQueue();
-      }
-    });
-
-    prevQueueBtn.addEventListener("click", () => {
-      const state = getQueueState();
-      if (state.currentIndex > 0) {
-        state.currentIndex -= 1;
-        saveQueueState(state);
-        renderQueue();
-      }
-    });
-
-    clearQueueBtn.addEventListener("click", () => {
-      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (!activeEmail || activeEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return;
-
-      localStorage.removeItem(QUEUE_STORAGE_KEY);
-      numBigVal.textContent = "---";
-      placeBigVal.textContent = "---";
-      renderQueue();
+    signOutOption.addEventListener("click", () => {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      profileDropdown.classList.remove("is-open");
+      profileAvatarBtn.setAttribute("aria-expanded", "false");
+      applyAuthGate();
     });
 
     window.addEventListener("DOMContentLoaded", () => {
-      const activeEmail = localStorage.getItem(SESSION_STORAGE_KEY);
-      const users = getUsers();
-      if (activeEmail && users[activeEmail]) {
-        authModal.classList.remove("is-open");
-        syncHeaderAuthState(activeEmail);
-      } else {
-        authModal.classList.add("is-open");
-        syncHeaderAuthState(null);
-      }
-      renderQueue();
+      applyAuthGate();
     });
 
     const header = document.getElementById("siteHeader");
@@ -1132,10 +1007,11 @@
       }
     }, { passive: true });
   </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getDatabase, ref, set, get, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
-  
+
     const firebaseConfig = {
       apiKey: "AIzaSyAlRlWokO051DzU59ElpM7F6V1QWONOIsI",
       authDomain: "sqms-b0ac0.firebaseapp.com",
@@ -1143,14 +1019,16 @@
       projectId: "sqms-b0ac0",
       appId: "1:402735034603:web:1294e41debde18547a0eae"
     };
-  
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-  
+
     const DEVICE_KEY = "sqms_device_id_v1";
     const SESSION_KEY = "sqms_active_session_v1";
+    const GUEST_PASS_KEY = "sqms_guest_pass_v1";
+    const GUEST_TTL_MS = 24 * 60 * 60 * 1000;
     const ADMIN = "elmer.buado@gmail.com";
-  
+
     const signupFormEl = document.getElementById("signupForm");
     const loginFormEl = document.getElementById("loginForm");
     const loginEmailEl = document.getElementById("loginEmail");
@@ -1165,12 +1043,18 @@
     const servingPrevEl = document.getElementById("servingPrevNum");
     const numBigEl = document.getElementById("numBigVal");
     const placeBigEl = document.getElementById("placeBigVal");
-  
-    let latestQueue = { lastNumber: 0, currentIndex: -1, items: [], holders: {} };
-  
-    function actorId() {
-      const email = localStorage.getItem(SESSION_KEY);
-      if (email) return "u_" + btoa(email.toLowerCase()).replace(/=/g, "");
+    const authModalEl = document.getElementById("authModal");
+    const signupModalEl = document.getElementById("signupModal");
+    const loginModalEl = document.getElementById("loginModal");
+    const profileWrapEl = document.getElementById("profileMenuWrap");
+    const profileAvatarEl = document.getElementById("profileAvatarBtn");
+    const guestAuthEl = document.getElementById("guestAuthActions");
+    const adminControlsEl = document.getElementById("adminControls");
+
+    let latestQueue = { lastNumber: 0, currentIndex: -1, items: [], holders: {}, actorTicket: {} };
+    let isClaimingTicket = false;
+
+    function getDeviceId() {
       let d = localStorage.getItem(DEVICE_KEY);
       if (!d) {
         d = "g_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -1178,32 +1062,162 @@
       }
       return d;
     }
-  
+
+    function getGuestPass() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(GUEST_PASS_KEY) || "null");
+        if (!raw || !raw.expiresAt) return null;
+        if (Date.now() > raw.expiresAt) {
+          localStorage.removeItem(GUEST_PASS_KEY);
+          return null;
+        }
+        return raw;
+      } catch {
+        return null;
+      }
+    }
+
+    function ensureGuestPassOnLoad() {
+      const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+      const existingPass = getGuestPass();
+      if (existingPass) return existingPass;
+      if (!email) return null;
+      const token = "gp_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const record = { token, deviceId: getDeviceId(), expiresAt: Date.now() + GUEST_TTL_MS };
+      localStorage.setItem(GUEST_PASS_KEY, JSON.stringify(record));
+      return record;
+    }
+
+    function userActorId(email) {
+      return "u_" + btoa(email.trim().toLowerCase()).replace(/=/g, "");
+    }
+
+    function guestActorId() {
+      return getDeviceId();
+    }
+
+    function getCandidateActorIds() {
+      const ids = [guestActorId()];
+      const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+      if (email) ids.unshift(userActorId(email));
+      return ids;
+    }
+
     function pulseNumber() {
       numBigEl.classList.remove("is-pulsing");
       void numBigEl.offsetWidth;
       numBigEl.classList.add("is-pulsing");
     }
-  
+
     function encodeEmail(email) {
       return email.trim().toLowerCase().replace(/\./g, ",");
     }
-  
+
+    function findOwnedTicket(state, candidateIds) {
+      const holders = state?.holders && typeof state.holders === "object" ? state.holders : {};
+      const actorTicket = state?.actorTicket && typeof state.actorTicket === "object" ? state.actorTicket : {};
+
+      for (const id of candidateIds) {
+        const mapped = actorTicket[id];
+        if (mapped && holders[mapped] === id) return mapped;
+      }
+      for (const id of candidateIds) {
+        const found = Object.keys(holders).find((t) => holders[t] === id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    async function migrateGuestTicketToUser(email) {
+      const guestId = guestActorId();
+      const uId = userActorId(email);
+      await runTransaction(ref(db, "queue"), (curr) => {
+        if (!curr) return curr;
+        const s = {
+          lastNumber: curr.lastNumber || 0,
+          currentIndex: typeof curr.currentIndex === "number" ? curr.currentIndex : -1,
+          items: Array.isArray(curr.items) ? [...curr.items] : [],
+          holders: curr.holders && typeof curr.holders === "object" ? { ...curr.holders } : {},
+          actorTicket: curr.actorTicket && typeof curr.actorTicket === "object" ? { ...curr.actorTicket } : {}
+        };
+
+        const guestTicket =
+          (s.actorTicket[guestId] && s.holders[s.actorTicket[guestId]] === guestId
+            ? s.actorTicket[guestId]
+            : null) || Object.keys(s.holders).find((t) => s.holders[t] === guestId) || null;
+
+        if (!guestTicket) return curr;
+
+        const existingUserTicket =
+          (s.actorTicket[uId] && s.holders[s.actorTicket[uId]] === uId
+            ? s.actorTicket[uId]
+            : null) || Object.keys(s.holders).find((t) => holdersHasUser(s.holders, t, uId)) || null;
+
+        if (existingUserTicket && existingUserTicket !== guestTicket) {
+          const guestIdx = s.items.indexOf(guestTicket);
+          if (guestIdx !== -1) {
+            s.items.splice(guestIdx, 1);
+            if (s.currentIndex > guestIdx) s.currentIndex -= 1;
+            if (s.currentIndex >= s.items.length) s.currentIndex = s.items.length - 1;
+          }
+          delete s.holders[guestTicket];
+          delete s.actorTicket[guestId];
+          return s;
+        }
+
+        s.holders[guestTicket] = uId;
+        s.actorTicket[uId] = guestTicket;
+        delete s.actorTicket[guestId];
+        return s;
+      });
+    }
+
+    function holdersHasUser(holders, ticket, uId) {
+      return holders[ticket] === uId;
+    }
+
+    function syncUIForAuth(account) {
+      const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+      const guestPass = getGuestPass();
+
+      if (account && email) {
+        const fi = (account.firstName || "").charAt(0);
+        const li = (account.lastName || "").charAt(0);
+        profileAvatarEl.textContent = (fi + li).toUpperCase() || "?";
+        profileWrapEl.classList.add("is-visible");
+        guestAuthEl.classList.remove("is-visible");
+        authModalEl.classList.remove("is-open");
+      } else {
+        profileAvatarEl.textContent = "";
+        profileWrapEl.classList.remove("is-visible");
+        if (guestPass) {
+          authModalEl.classList.remove("is-open");
+          guestAuthEl.classList.add("is-visible");
+        } else {
+          guestAuthEl.classList.remove("is-visible");
+          authModalEl.classList.add("is-open");
+        }
+      }
+
+      adminControlsEl.classList.toggle("is-visible", email === ADMIN);
+    }
+
     function drawQueue(state) {
       latestQueue = {
         lastNumber: state?.lastNumber || 0,
         currentIndex: typeof state?.currentIndex === "number" ? state.currentIndex : -1,
         items: Array.isArray(state?.items) ? state.items : [],
-        holders: state?.holders || {}
+        holders: state?.holders && typeof state.holders === "object" ? state.holders : {},
+        actorTicket: state?.actorTicket && typeof state.actorTicket === "object" ? state.actorTicket : {}
       };
-  
+
       const serving = latestQueue.currentIndex >= 0 ? latestQueue.items[latestQueue.currentIndex] : null;
       servingNowEl.textContent = serving || "---";
       servingPrevEl.textContent =
         latestQueue.currentIndex > 0 && latestQueue.items[latestQueue.currentIndex - 1]
           ? `Previous: ${latestQueue.items[latestQueue.currentIndex - 1]}`
           : "Previous: ---";
-  
+
       queueListEl.innerHTML = "";
       const upcoming = latestQueue.items.slice(Math.max(0, latestQueue.currentIndex));
       if (!upcoming.length) {
@@ -1218,18 +1232,16 @@
           queueListEl.appendChild(row);
         });
       }
-  
-      const me = actorId();
-      const myTicket = Object.keys(latestQueue.holders).find((t) => latestQueue.holders[t] === me) || null;
+
+      const myTicket = findOwnedTicket(latestQueue, getCandidateActorIds());
       if (myTicket) {
-        numBigEl.textContent = myTicket;
         const idx = latestQueue.items.indexOf(myTicket);
         const base = Math.max(0, latestQueue.currentIndex);
-        if (idx === -1) {
+        if (idx === -1 || idx < base) {
+          numBigEl.textContent = "---";
           placeBigEl.textContent = "---";
-        } else if (idx < base) {
-          placeBigEl.textContent = "DONE";
         } else {
+          numBigEl.textContent = myTicket;
           placeBigEl.textContent = `#${String(idx - base + 1).padStart(2, "0")}`;
         }
       } else {
@@ -1237,12 +1249,28 @@
         placeBigEl.textContent = "---";
       }
     }
-  
+
+    ensureGuestPassOnLoad();
+
     onValue(ref(db, "queue"), (snap) => drawQueue(snap.val()));
-  
+
     signupFormEl.addEventListener("submit", async (e) => {
       e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!signupFormEl.reportValidity()) return;
+
       const email = document.getElementById("email").value.trim().toLowerCase();
+      const disabilityFile = document.getElementById("disabilityProof")?.files?.[0];
+      let disabilityProof = null;
+      if (disabilityFile && disabilityFile.size > 0) {
+        disabilityProof = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ name: disabilityFile.name, type: disabilityFile.type, dataUrl: reader.result });
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(disabilityFile);
+        });
+      }
+
       const record = {
         username: document.getElementById("username").value.trim(),
         password: document.getElementById("password").value,
@@ -1251,21 +1279,35 @@
         lastName: document.getElementById("lastName").value.trim(),
         mobileNumber: document.getElementById("mobileNumber").value.trim(),
         dob: document.getElementById("dob").value,
-        address: document.getElementById("address").value.trim() || null
+        address: document.getElementById("address").value.trim() || null,
+        disabilityProof
       };
+
       const users = JSON.parse(localStorage.getItem("sqms_users_v1") || "{}");
       users[email] = record;
       localStorage.setItem("sqms_users_v1", JSON.stringify(users));
+      localStorage.setItem(SESSION_KEY, email);
+
       await set(ref(db, `users/${encodeEmail(email)}`), record);
+      await migrateGuestTicketToUser(email);
+
+      signupFormEl.reset();
+      signupModalEl.classList.remove("is-open");
+      authModalEl.classList.remove("is-open");
+      syncUIForAuth(record);
+      drawQueue(latestQueue);
     }, true);
-  
+
     loginFormEl.addEventListener("submit", async (e) => {
       e.preventDefault();
+      e.stopImmediatePropagation();
+
       const email = loginEmailEl.value.trim().toLowerCase();
       const password = loginPasswordEl.value;
       const snap = await get(ref(db, `users/${encodeEmail(email)}`));
       const users = JSON.parse(localStorage.getItem("sqms_users_v1") || "{}");
       const account = snap.exists() ? snap.val() : users[email];
+
       if (!account) {
         loginEmailEl.classList.add("is-error");
         loginPasswordEl.classList.add("is-error");
@@ -1277,59 +1319,100 @@
         loginErrorEl.textContent = "Incorrect password.";
         return;
       }
+
       users[email] = account;
       localStorage.setItem("sqms_users_v1", JSON.stringify(users));
       localStorage.setItem(SESSION_KEY, email);
-      document.getElementById("authModal").classList.remove("is-open");
-      document.getElementById("loginModal").classList.remove("is-open");
-      location.reload();
+
+      await migrateGuestTicketToUser(email);
+
+      loginModalEl.classList.remove("is-open");
+      authModalEl.classList.remove("is-open");
+      syncUIForAuth(account);
+      drawQueue(latestQueue);
     }, true);
-  
-    pressBtn.addEventListener("click", async () => {
-      const me = actorId();
-      const existing = Object.keys(latestQueue.holders || {}).find((t) => latestQueue.holders[t] === me);
+
+    pressBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (isClaimingTicket) return;
+
+      const candidateIds = getCandidateActorIds();
+      const existing = findOwnedTicket(latestQueue, candidateIds);
       if (existing) {
-        numBigEl.textContent = existing;
-        pulseNumber();
-        return;
+        const idx = latestQueue.items.indexOf(existing);
+        const base = Math.max(0, latestQueue.currentIndex);
+        if (idx !== -1 && idx >= base) {
+          numBigEl.textContent = existing;
+          pulseNumber();
+          return;
+        }
       }
-      await runTransaction(ref(db, "queue"), (curr) => {
-        const s = curr || { lastNumber: 0, currentIndex: -1, items: [], holders: {} };
-        s.items = Array.isArray(s.items) ? s.items : [];
-        s.holders = s.holders || {};
-        const owned = Object.keys(s.holders).find((t) => s.holders[t] === me);
-        if (owned) return s;
-        if (s.lastNumber >= 999) return s;
-        s.lastNumber += 1;
-        const ticket = String(s.lastNumber).padStart(3, "0");
-        s.items.push(ticket);
-        s.holders[ticket] = me;
-        if (s.currentIndex === -1) s.currentIndex = 0;
-        return s;
-      });
+
+      const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+      const primaryId = email ? userActorId(email) : guestActorId();
+
+      isClaimingTicket = true;
+      try {
+        await runTransaction(ref(db, "queue"), (curr) => {
+          const s = {
+            lastNumber: curr?.lastNumber || 0,
+            currentIndex: typeof curr?.currentIndex === "number" ? curr.currentIndex : -1,
+            items: Array.isArray(curr?.items) ? [...curr.items] : [],
+            holders: curr?.holders && typeof curr.holders === "object" ? { ...curr.holders } : {},
+            actorTicket: curr?.actorTicket && typeof curr.actorTicket === "object" ? { ...curr.actorTicket } : {}
+          };
+
+          const base = Math.max(0, s.currentIndex);
+          const ownedTicket = findOwnedTicket(s, candidateIds);
+          if (ownedTicket) {
+            const idx = s.items.indexOf(ownedTicket);
+            if (idx !== -1 && idx >= base) {
+              return s;
+            }
+          }
+
+          if (s.lastNumber >= 999) return s;
+          s.lastNumber += 1;
+          const ticket = String(s.lastNumber).padStart(3, "0");
+          s.items.push(ticket);
+          s.holders[ticket] = primaryId;
+          s.actorTicket[primaryId] = ticket;
+          if (s.currentIndex === -1) s.currentIndex = 0;
+          return s;
+        });
+      } finally {
+        isClaimingTicket = false;
+      }
     }, true);
-  
-    nextBtn.addEventListener("click", async () => {
+
+    nextBtn.addEventListener("click", async (e) => {
+      e.stopImmediatePropagation();
       const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
       if (email !== ADMIN) return;
       if (latestQueue.currentIndex < latestQueue.items.length - 1) {
         await update(ref(db, "queue"), { currentIndex: latestQueue.currentIndex + 1 });
       }
     }, true);
-  
-    prevBtn.addEventListener("click", async () => {
+
+    prevBtn.addEventListener("click", async (e) => {
+      e.stopImmediatePropagation();
       const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
       if (email !== ADMIN) return;
       if (latestQueue.currentIndex > 0) {
         await update(ref(db, "queue"), { currentIndex: latestQueue.currentIndex - 1 });
       }
     }, true);
-  
-    clearBtn.addEventListener("click", async () => {
+
+    clearBtn.addEventListener("click", async (e) => {
+      e.stopImmediatePropagation();
       const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
       if (email !== ADMIN) return;
-      await set(ref(db, "queue"), { lastNumber: 0, currentIndex: -1, items: [], holders: {} });
+      await set(ref(db, "queue"), { lastNumber: 0, currentIndex: -1, items: [], holders: {}, actorTicket: {} });
     }, true);
-</script>
+  </script>
 </body>
 </html>
+```[cite: 5]
+
+```
