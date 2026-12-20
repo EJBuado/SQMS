@@ -232,3 +232,19 @@
         ticking = true;
       }
     }, { passive: true });
+    const closeSignupBtn = document.getElementById("closeSignupBtn");
+    if (closeSignupBtn) {
+      closeSignupBtn.addEventListener("click", () => {
+        signupModal.classList.remove("is-open");
+        applyAuthGate();
+      });
+    }
+    
+    const ADMIN_WINDOW_KEY = "sqms_admin_window_v1";
+    const adminWindowInput = document.getElementById("adminWindowInput");
+    if (adminWindowInput) {
+      adminWindowInput.value = localStorage.getItem(ADMIN_WINDOW_KEY) || "";
+      adminWindowInput.addEventListener("input", () => {
+        localStorage.setItem(ADMIN_WINDOW_KEY, adminWindowInput.value.trim());
+      });
+    }
