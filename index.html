@@ -5,6 +5,118 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SQMS</title>
   <style>
+    .btn-guest,
+    .btn-signup {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    
+    .btn-guest:hover,
+    .btn-signup:hover {
+      transform: scale(1.04);
+    }
+    
+    .signup-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 2100;
+      padding: 16px;
+    }
+    
+    .signup-backdrop.is-open {
+      display: flex;
+    }
+    
+    .signup-card {
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      border-radius: 10px;
+      padding: 24px;
+      width: min(92vw, 440px);
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .signup-card h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    
+    .signup-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-top: 6px;
+    }
+    
+    .signup-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .signup-field label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .signup-field input {
+      padding: 9px 11px;
+      border: 1px solid #000000;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    
+    .signup-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    
+    .btn-signup-submit {
+      flex: 1;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    
+    .btn-signup-submit:hover {
+      transform: scale(1.04);
+    }
+    
+    .btn-signup-back {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    
+    .btn-signup-back:hover {
+      transform: scale(1.04);
+    }
     .auth-backdrop {
     position: fixed;
     inset: 0;
@@ -114,6 +226,65 @@
       <button type="button" class="btn-signup" id="signupBtn">Sign Up</button>
     </div>
     </div>
+    <div class="signup-backdrop" id="signupModal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+      <form class="signup-card" id="signupForm">
+        <h2 id="signupTitle">Sign Up</h2>
+    
+        <div class="signup-section-label">Required</div>
+    
+        <div class="signup-field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required />
+        </div>
+    
+        <div class="signup-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+    
+        <div class="signup-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+    
+        <div class="signup-field">
+          <label for="firstName">First name</label>
+          <input type="text" id="firstName" name="firstName" required />
+        </div>
+    
+        <div class="signup-field">
+          <label for="lastName">Last name</label>
+          <input type="text" id="lastName" name="lastName" required />
+        </div>
+    
+        <div class="signup-field">
+          <label for="mobileNumber">Mobile number</label>
+          <input type="tel" id="mobileNumber" name="mobileNumber" required />
+        </div>
+    
+        <div class="signup-field">
+          <label for="dob">Date of birth</label>
+          <input type="date" id="dob" name="dob" required />
+        </div>
+    
+        <div class="signup-section-label">Optional</div>
+    
+        <div class="signup-field">
+          <label for="address">Address</label>
+          <input type="text" id="address" name="address" />
+        </div>
+    
+        <div class="signup-field">
+          <label for="disabilityProof">Proof of disability</label>
+          <input type="file" id="disabilityProof" name="disabilityProof" accept=".pdf,.jpg,.jpeg,.png" />
+        </div>
+    
+        <div class="signup-actions">
+          <button type="button" class="btn-signup-back" id="backToAuthBtn">Back</button>
+          <button type="submit" class="btn-signup-submit">Create Account</button>
+        </div>
+      </form>
+    </div>
   <header class="site-header" id="siteHeader">
     <strong>SQMS</strong>
     <nav>
@@ -129,16 +300,23 @@
   </main>
 
   <script>
-    const authModal = document.getElementById("authModal");
-    const guestBtn = document.getElementById("guestBtn");
-    const signupBtn = document.getElementById("signupBtn");
-    
-    guestBtn.addEventListener("click", () => {
-      authModal.classList.remove("is-open");
-    });
+    const signupModal = document.getElementById("signupModal");
+    const signupForm = document.getElementById("signupForm");
+    const backToAuthBtn = document.getElementById("backToAuthBtn");
     
     signupBtn.addEventListener("click", () => {
       authModal.classList.remove("is-open");
+      signupModal.classList.add("is-open");
+    });
+    
+    backToAuthBtn.addEventListener("click", () => {
+      signupModal.classList.remove("is-open");
+      authModal.classList.add("is-open");
+    });
+    
+    signupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      signupModal.classList.remove("is-open");
     });
     
     const header = document.getElementById("siteHeader");
