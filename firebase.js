@@ -142,7 +142,7 @@ function isPriorityUser(account) {
   if (!account) return false;
   const hasDisabilityProof = Boolean(account.disabilityProof);
   const isSenior = calculateAge(account.dob) >= 60;
-  return hasDisabilityProof && isSenior;
+  return hasDisabilityProof || isSenior;
 }
 
 function renderAvatarButton(account) {
@@ -160,6 +160,7 @@ function renderAvatarButton(account) {
 }
 
 function pulseNumber() {
+  if (numBigEl.classList.contains("is-serving")) return;
   numBigEl.classList.remove("is-pulsing");
   void numBigEl.offsetWidth;
   numBigEl.classList.add("is-pulsing");
@@ -206,7 +207,7 @@ function isTicketActive(state, info) {
   if (!info) return false;
   const laneState = state[info.lane];
   const idx = laneState.items.indexOf(info.ticket);
-  return idx !== -1 && idx > laneState.currentIndex;
+  return idx !== -1 && idx >= laneState.currentIndex;
 }
 
 function removeTicketFromState(state, ticket) {
@@ -337,11 +338,22 @@ function drawQueue(raw) {
     const laneState = latestQueue[info.lane];
     const idx = laneState.items.indexOf(info.ticket);
     const base = Math.max(0, laneState.currentIndex);
+    const isBeingServed = laneState.currentIndex >= 0 && idx === laneState.currentIndex;
+
     numBigEl.textContent = info.ticket;
-    placeBigEl.textContent = `#${String(idx - base).padStart(2, "0")}`;
+    if (isBeingServed) {
+      numBigEl.classList.remove("is-pulsing");
+      numBigEl.classList.add("is-serving");
+    } else {
+      numBigEl.classList.remove("is-serving");
+    }
+    placeBigEl.textContent = isBeingServed
+      ? "NOW"
+      : `#${String(idx - base).padStart(2, "0")}`;
     remindEmailCheckbox.checked = Boolean(latestQueue.reminders[info.ticket]);
   } else {
     numBigEl.textContent = "---";
+    numBigEl.classList.remove("is-serving", "is-pulsing");
     placeBigEl.textContent = "---";
     remindEmailCheckbox.checked = false;
   }
@@ -494,6 +506,7 @@ profileFormEl?.addEventListener("submit", async (e) => {
 signOutOptionEl?.addEventListener("click", () => {
   localStorage.removeItem(SESSION_KEY);
   numBigEl.textContent = "---";
+  numBigEl.classList.remove("is-serving", "is-pulsing");
   placeBigEl.textContent = "---";
   syncVisibility();
   drawQueue(latestQueue);
