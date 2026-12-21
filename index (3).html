@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Queue Management System</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="auth-backdrop" id="authModal">
+    <div class="auth-modal" role="dialog" aria-modal="true">
+      <button type="button" class="btn-guest" id="guestBtn">Continue as Guest</button>
+      <button type="button" class="btn-signup" id="signupBtn">Sign Up</button>
+      <button type="button" class="btn-login" id="loginBtn">Log In</button>
+    </div>
+  </div>
+
+  <div class="signup-backdrop" id="signupModal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+    <form class="signup-card" id="signupForm">
+      <button type="button" class="modal-close-x" id="closeSignupBtn" aria-label="Close">&times;</button>
+      <h2 id="signupTitle">Sign Up</h2>
+
+      <div class="signup-section-label">Required</div>
+
+      <div class="signup-field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="firstName">First name</label>
+        <input type="text" id="firstName" name="firstName" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="lastName">Last name</label>
+        <input type="text" id="lastName" name="lastName" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="mobileNumber">Mobile number</label>
+        <input type="tel" id="mobileNumber" name="mobileNumber" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="dob">Date of birth</label>
+        <input type="date" id="dob" name="dob" required />
+      </div>
+
+      <div class="signup-section-label">Optional</div>
+
+      <div class="signup-field">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" />
+      </div>
+
+      <div class="signup-field">
+        <label for="disabilityProof">Proof of disability</label>
+        <input type="file" id="disabilityProof" name="disabilityProof" accept=".pdf,.jpg,.jpeg,.png" />
+      </div>
+
+      <div class="signup-actions">
+        <button type="button" class="btn-signup-back" id="backToAuthBtn">Back</button>
+        <button type="submit" class="btn-signup-submit">Create Account</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="login-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <form class="login-card" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log In</h2>
+
+      <div class="login-field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" name="loginEmail" required />
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" name="loginPassword" required />
+      </div>
+
+      <div class="login-error" id="loginError" aria-live="polite"></div>
+
+      <div class="login-actions">
+        <button type="button" class="btn-login-back" id="backFromLoginBtn">Back</button>
+        <button type="submit" class="btn-login-submit">Log In</button>
+      </div>
+    </form>
+  </div>
+  <div class="remind-backdrop" id="remindModal" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
+    <div class="remind-card">
+      <button type="button" class="modal-close-x" id="closeRemindBtn" aria-label="Close">&times;</button>
+      <h2 id="remindTitle" class="remind-title">Would you like to be reminded via:</h2>
+      <div class="remind-actions">
+        <button type="button" class="button1 btn-remind-blue" id="remindEmailBtn">Email Address</button>
+        <button type="button" class="button1 btn-remind-blue btn-remind-disabled" id="remindPhoneBtn" disabled>
+          Phone Number (Unavailable)
+        </button>
+      </div>
+    </div>
+  </div>
+  <header class="site-header" id="siteHeader">
+    <strong>Smart Queue Management System</strong>
+    <div class="guest-auth-actions" id="guestAuthActions">
+      <button type="button" class="button1" id="headerLoginBtn">Log In</button>
+      <button type="button" class="button1" id="headerSignupBtn">Sign Up</button>
+    </div>
+    <div class="profile-menu-wrap" id="profileMenuWrap">
+      <button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Account menu" aria-expanded="false"></button>
+      <div class="profile-dropdown" id="profileDropdown" role="menu">
+        <button type="button" role="menuitem" id="profileOption">Profile</button>
+        <button type="button" role="menuitem" id="settingsOption">Settings</button>
+        <button type="button" role="menuitem" class="btn-signout" id="signOutOption">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="kiosk-grid">
+      <div class="kiosk-left">
+        <button type="button" class="button1 btn-press-here" id="pressHereBtn">Press Here</button>
+
+        <!-- Normal Queue Table (hidden for priority-only non-admin users) -->
+        <div id="normalQueueSection">
+          <table class="kiosk-table">
+            <thead>
+              <tr>
+                <th>Queue</th>
+                <th>Serving</th>
+                <th>Window Number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td valign="top">
+                  <div class="queue-cell-list" id="queueCellList">
+                    <div>---</div>
+                  </div>
+                </td>
+                <td valign="top">
+                  <div class="serving-now" id="servingNowNum">---</div>
+                  <div class="serving-prev" id="servingPrevNum">Previous: ---</div>
+                </td>
+                <td valign="top">
+                  <div class="serving-window" id="servingWindowNum">---</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Priority Queue Table (shown to eligible priority users & admins only) -->
+        <div id="priorityQueueSection" class="priority-section">
+          <h3 class="queue-section-title" id="prioritySectionTitle">Priority</h3>
+          <table class="kiosk-table kiosk-table-priority">
+            <thead>
+              <tr>
+                <th>Queue</th>
+                <th>Serving</th>
+                <th>Window Number</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td valign="top">
+                  <div class="queue-cell-list" id="priorityQueueCellList">
+                    <div>---</div>
+                  </div>
+                </td>
+                <td valign="top">
+                  <div class="serving-now" id="priorityServingNowNum">---</div>
+                  <div class="serving-prev" id="priorityServingPrevNum">Previous: ---</div>
+                </td>
+                <td valign="top">
+                  <div class="serving-window" id="priorityServingWindowNum">---</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Outside Queue Window: Reminder Checkboxes -->
+        <div class="remind-inline-box">
+          <div class="remind-inline-title">Remind me via:</div>
+          <div class="remind-inline-options">
+            <label class="remind-check">
+              <input type="checkbox" id="remindEmailCheckbox" />
+              <span>Email</span>
+            </label>
+            <label class="remind-check is-disabled">
+              <input type="checkbox" id="remindNumberCheckbox" disabled />
+              <span>Number (Unavailable)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Admin Controls -->
+        <div class="admin-controls" id="adminControls">
+          <button type="button" class="button1" id="prevQueueBtn">Previous</button>
+          <button type="button" class="button1" id="clearQueueBtn">Clear Queue</button>
+          <div class="admin-next-group">
+            <input type="text" id="adminWindowInput" class="admin-window-input" placeholder="Win #" inputmode="numeric" />
+            <button type="button" class="button1" id="nextQueueBtn">Next</button>
+          </div>
+          <div class="admin-priority-controls">
+            <button type="button" class="button1" id="prevPriorityBtn">Prev Priority</button>
+            <button type="button" class="button1" id="nextPriorityBtn">Next Priority</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kiosk-right">
+        <div class="num-display-box">
+          <div class="num-big-val" id="numBigVal">---</div>
+          <div class="num-label">Queue Number</div>
+        </div>
+
+        <div class="place-display-box">
+          <div class="place-big-val" id="placeBigVal">---</div>
+          <div class="place-label">Place in Queue</div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="./app.js"></script>
+  <script type="module" src="./firebase.js"></script>
+</body>
+</html>
