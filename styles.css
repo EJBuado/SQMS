@@ -75,21 +75,23 @@ body {
   white-space: nowrap;
 }
 
-.site-header strong::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--text-main);
-  border-radius: 3px;
-  display: inline-block;
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
-.site-header strong::after {
-  content: "";
-  width: 1px;
-  height: 18px;
-  background: var(--header-line);
-  margin-left: 2px;
+.brand-logo img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+body[data-theme="dark"] .brand-logo img {
+  filter: invert(1);
 }
 
 .site-header nav a {
