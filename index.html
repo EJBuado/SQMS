@@ -98,6 +98,65 @@
       </div>
     </form>
   </div>
+  <div class="login-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <form class="signup-card" id="profileForm">
+      <button type="button" class="modal-close-x" id="closeProfileBtn" aria-label="Close">&times;</button>
+      <h2 id="profileTitle">Profile</h2>
+
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-preview" id="profileAvatarPreview">?</div>
+        <label class="button1 profile-photo-btn">
+          Change Photo
+          <input type="file" id="profilePhotoInput" accept=".jpg,.jpeg,.png,.webp" hidden />
+        </label>
+      </div>
+
+      <div class="signup-field">
+        <label>Full Name (Locked)</label>
+        <input type="text" id="profileLockedName" disabled />
+      </div>
+
+      <div class="signup-field">
+        <label>Date of Birth (Locked)</label>
+        <input type="date" id="profileLockedDob" disabled />
+      </div>
+
+      <div class="signup-field">
+        <label for="profileUsername">Username</label>
+        <input type="text" id="profileUsername" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="profileMobile">Mobile Number</label>
+        <input type="tel" id="profileMobile" required />
+      </div>
+
+      <div class="signup-field">
+        <label for="profileAddress">Address</label>
+        <input type="text" id="profileAddress" />
+      </div>
+
+      <div class="signup-actions">
+        <button type="submit" class="btn-signup-submit">Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="login-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="login-card">
+      <button type="button" class="modal-close-x" id="closeSettingsBtn" aria-label="Close">&times;</button>
+      <h2 id="settingsTitle">Settings</h2>
+
+      <div class="signup-field">
+        <label for="themeSelect">Website Theme</label>
+        <select id="themeSelect" class="theme-select">
+          <option value="default">Default</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </div>
+  </div>
   <div class="remind-backdrop" id="remindModal" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
     <div class="remind-card">
       <button type="button" class="modal-close-x" id="closeRemindBtn" aria-label="Close">&times;</button>
