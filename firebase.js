@@ -1,6 +1,8 @@
+// Firebase Realtime Database SDK imports
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getDatabase, ref, set, get, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
+// Firebase project config
 const firebaseConfig = {
   apiKey: "AIzaSyAlRlWokO051DzU59ElpM7F6V1QWONOIsI",
   authDomain: "sqms-b0ac0.firebaseapp.com",
@@ -9,13 +11,16 @@ const firebaseConfig = {
   appId: "1:402735034603:web:1294e41debde18547a0eae"
 };
 
+// EmailJS notification config
 const EMAILJS_PUBLIC_KEY = "eF9egUOUBrNnotBuT";
 const EMAILJS_SERVICE_ID = "service_q09y5n7";
 const EMAILJS_TEMPLATE_ID = "template_4x2xdyn";
 
+// Init Firebase & DB handle
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
+// LocalStorage keys & constants
 const DEVICE_KEY = "sqms_device_id_v1";
 const SESSION_KEY = "sqms_active_session_v1";
 const GUEST_PASS_KEY = "sqms_guest_pass_v1";
@@ -23,6 +28,7 @@ const ADMIN_WINDOW_KEY = "sqms_admin_window_v1";
 const GUEST_TTL_MS = 24 * 60 * 60 * 1000;
 const ADMIN = "elmer.buado@gmail.com";
 
+// Auth & kiosk DOM refs
 const signupFormEl = document.getElementById("signupForm");
 const loginFormEl = document.getElementById("loginForm");
 const loginEmailEl = document.getElementById("loginEmail");
@@ -30,20 +36,24 @@ const loginPasswordEl = document.getElementById("loginPassword");
 const loginErrorEl = document.getElementById("loginError");
 const pressBtn = document.getElementById("pressHereBtn");
 
+// Queue lane container refs
 const normalQueueSection = document.getElementById("normalQueueSection");
 const priorityQueueSection = document.getElementById("priorityQueueSection");
 const remindInlineBoxEl = document.querySelector(".remind-inline-box");
 
+// Normal lane DOM refs
 const queueListEl = document.getElementById("queueCellList");
 const servingNowEl = document.getElementById("servingNowNum");
 const servingPrevEl = document.getElementById("servingPrevNum");
 const servingWindowEl = document.getElementById("servingWindowNum");
 
+// Priority lane DOM refs
 const priorityQueueListEl = document.getElementById("priorityQueueCellList");
 const priorityServingNowEl = document.getElementById("priorityServingNowNum");
 const priorityServingPrevEl = document.getElementById("priorityServingPrevNum");
 const priorityServingWindowEl = document.getElementById("priorityServingWindowNum");
 
+// Admin control DOM refs
 const nextBtn = document.getElementById("nextQueueBtn");
 const prevBtn = document.getElementById("prevQueueBtn");
 const nextPriorityBtn = document.getElementById("nextPriorityBtn");
@@ -51,14 +61,17 @@ const prevPriorityBtn = document.getElementById("prevPriorityBtn");
 const clearBtn = document.getElementById("clearQueueBtn");
 const adminWindowInputEl = document.getElementById("adminWindowInput");
 
+// Ticket display DOM refs
 const numBigEl = document.getElementById("numBigVal");
 const placeBigEl = document.getElementById("placeBigVal");
 
+// Reminder modal & checkbox refs
 const remindModalEl = document.getElementById("remindModal");
 const closeRemindBtn = document.getElementById("closeRemindBtn");
 const remindEmailBtn = document.getElementById("remindEmailBtn");
 const remindEmailCheckbox = document.getElementById("remindEmailCheckbox");
 
+// Header & modal refs
 const authModalEl = document.getElementById("authModal");
 const signupModalEl = document.getElementById("signupModal");
 const loginModalEl = document.getElementById("loginModal");
@@ -67,6 +80,7 @@ const profileAvatarEl = document.getElementById("profileAvatarBtn");
 const guestAuthEl = document.getElementById("guestAuthActions");
 const adminControlsEl = document.getElementById("adminControls");
 
+// Cached queue state
 let latestQueue = {
   lastNumber: 0,
   normal: { items: [], currentIndex: -1, windowNum: "" },
@@ -75,9 +89,10 @@ let latestQueue = {
   actorTicket: {},
   reminders: {}
 };
-let isClaimingTicket = false;
-let pendingReminderChoice = false;
+let isClaimingTicket = false; // Claim lock
+let pendingReminderChoice = false; // Post-signup email reminder flag
 
+// Get or generate guest device ID
 function getDeviceId() {
   let d = localStorage.getItem(DEVICE_KEY);
   if (!d) {
@@ -87,6 +102,7 @@ function getDeviceId() {
   return d;
 }
 
+// Read non-expired guest pass
 function getGuestPass() {
   try {
     const raw = JSON.parse(localStorage.getItem(GUEST_PASS_KEY) || "null");
@@ -101,6 +117,7 @@ function getGuestPass() {
   }
 }
 
+// Create guest pass for signed-in session if missing
 function ensureGuestPassOnLoad() {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   const existingPass = getGuestPass();
@@ -112,10 +129,12 @@ function ensureGuestPassOnLoad() {
   return record;
 }
 
+// Encode user email into actor ID
 function userActorId(email) {
   return "u_" + btoa(email.trim().toLowerCase()).replace(/=/g, "");
 }
 
+// Priority-ordered actor IDs for current session
 function getCandidateActorIds() {
   const ids = [getDeviceId()];
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
@@ -123,6 +142,7 @@ function getCandidateActorIds() {
   return ids;
 }
 
+// Lookup active local user profile
 function getActiveAccount() {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   if (!email) return null;
@@ -130,6 +150,7 @@ function getActiveAccount() {
   return users[email] || null;
 }
 
+// Age calculation from ISO date string
 function calculateAge(dobStr) {
   if (!dobStr) return 0;
   const dob = new Date(dobStr);
@@ -140,6 +161,7 @@ function calculateAge(dobStr) {
   return age;
 }
 
+// Priority eligibility: proof + age >= 60
 function isPriorityUser(account) {
   if (!account) return false;
   const hasDisabilityProof = Boolean(account.disabilityProof);
@@ -147,16 +169,19 @@ function isPriorityUser(account) {
   return hasDisabilityProof && isSenior;
 }
 
+// Trigger ticket pulse animation
 function pulseNumber() {
   numBigEl.classList.remove("is-pulsing");
-  void numBigEl.offsetWidth;
+  void numBigEl.offsetWidth; // Force reflow
   numBigEl.classList.add("is-pulsing");
 }
 
+// Firebase-safe email key
 function encodeEmail(email) {
   return email.trim().toLowerCase().replace(/\./g, ",");
 }
 
+// Normalize RTDB queue payload
 function normalizeState(raw) {
   return {
     lastNumber: raw?.lastNumber || 0,
@@ -176,6 +201,7 @@ function normalizeState(raw) {
   };
 }
 
+// Locate active ticket & lane for actor IDs
 function findTicketInfo(state, candidateIds) {
   for (const id of candidateIds) {
     const mapped = state.actorTicket[id];
@@ -194,6 +220,7 @@ function findTicketInfo(state, candidateIds) {
   return null;
 }
 
+// Transfer guest ticket to authenticated user
 async function migrateGuestTicketToUser(email) {
   const guestId = getDeviceId();
   const uId = userActorId(email);
@@ -213,6 +240,7 @@ async function migrateGuestTicketToUser(email) {
         ? s.actorTicket[uId]
         : null) || Object.keys(s.holders).find((t) => s.holders[t] === uId) || null;
 
+    // Deduplicate: drop guest ticket if user already holds one
     if (existingUserTicket && existingUserTicket !== guestTicket) {
       const nIdx = s.normal.items.indexOf(guestTicket);
       if (nIdx !== -1) {
@@ -239,6 +267,7 @@ async function migrateGuestTicketToUser(email) {
   });
 }
 
+// Render one queue lane table
 function renderLane(laneState, listEl, servingEl, prevEl, windowEl) {
   const serving = laneState.currentIndex >= 0 ? laneState.items[laneState.currentIndex] : null;
   servingEl.textContent = serving || "---";
@@ -264,6 +293,7 @@ function renderLane(laneState, listEl, servingEl, prevEl, windowEl) {
   });
 }
 
+// Role-based lane & toolbar visibility
 function syncVisibility() {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   const isAdmin = email === ADMIN;
@@ -286,6 +316,7 @@ function syncVisibility() {
   adminControlsEl.classList.toggle("is-visible", isAdmin);
 }
 
+// Render full queue state & user's ticket position
 function drawQueue(raw) {
   latestQueue = normalizeState(raw);
   syncVisibility();
@@ -314,6 +345,7 @@ function drawQueue(raw) {
   }
 }
 
+// Send EmailJS turn alert
 async function sendTurnEmailNotification(toEmail, ticket, windowNum) {
   if (!toEmail || !EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === "YOUR_EMAILJS_PUBLIC_KEY") return;
 
@@ -348,6 +380,7 @@ async function sendTurnEmailNotification(toEmail, ticket, windowNum) {
   }
 }
 
+// Atomic ticket allocation transaction
 async function claimTicket(withEmailReminder) {
   if (isClaimingTicket) return;
   const candidateIds = getCandidateActorIds();
@@ -387,6 +420,7 @@ async function claimTicket(withEmailReminder) {
   }
 }
 
+// Admin: step lane index & notify reminded user
 async function advanceLane(lane, delta) {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   if (email !== ADMIN) return;
@@ -413,11 +447,13 @@ async function advanceLane(lane, delta) {
   }
 }
 
+// Startup session & RTDB listener
 ensureGuestPassOnLoad();
 syncVisibility();
 
 onValue(ref(db, "queue"), (snap) => drawQueue(snap.val()));
 
+// Press Here: pulse existing ticket or open reminder modal
 pressBtn.addEventListener("click", (e) => {
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -437,11 +473,13 @@ pressBtn.addEventListener("click", (e) => {
   remindModalEl.classList.add("is-open");
 }, true);
 
+// Close reminder modal -> claim without email alert
 closeRemindBtn.addEventListener("click", async () => {
   remindModalEl.classList.remove("is-open");
   await claimTicket(false);
 });
 
+// Email reminder button -> signup if guest, else claim with alert
 remindEmailBtn.addEventListener("click", async () => {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   remindModalEl.classList.remove("is-open");
@@ -455,6 +493,7 @@ remindEmailBtn.addEventListener("click", async () => {
   await claimTicket(true);
 });
 
+// Toggle email reminder for active ticket
 remindEmailCheckbox.addEventListener("change", async () => {
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
   if (!email) {
@@ -474,6 +513,7 @@ remindEmailCheckbox.addEventListener("change", async () => {
   }
 });
 
+// Admin lane navigation listeners
 nextBtn.addEventListener("click", (e) => {
   e.stopImmediatePropagation();
   advanceLane("normal", 1);
@@ -494,6 +534,7 @@ prevPriorityBtn?.addEventListener("click", (e) => {
   advanceLane("priority", -1);
 }, true);
 
+// Admin queue reset
 clearBtn.addEventListener("click", async (e) => {
   e.stopImmediatePropagation();
   const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
@@ -508,6 +549,7 @@ clearBtn.addEventListener("click", async (e) => {
   });
 }, true);
 
+// Sign-up submit, DB save, guest migration
 signupFormEl.addEventListener("submit", async (e) => {
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -563,6 +605,7 @@ signupFormEl.addEventListener("submit", async (e) => {
   drawQueue(latestQueue);
 }, true);
 
+// Log-in submit, DB/local check, guest migration
 loginFormEl.addEventListener("submit", async (e) => {
   e.preventDefault();
   e.stopImmediatePropagation();
