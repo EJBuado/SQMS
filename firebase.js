@@ -651,3 +651,162 @@ loginFormEl.addEventListener("submit", async (e) => {
   syncVisibility();
   drawQueue(latestQueue);
 }, true);
+// Priority eligibility: senior (>= 60) OR disability proof
+function isPriorityUser(account) {
+  if (!account) return false;
+  const hasDisabilityProof = Boolean(account.disabilityProof);
+  const isSenior = calculateAge(account.dob) >= 60;
+  return hasDisabilityProof || isSenior;
+}
+
+// Actor IDs: strictly scoped to active mode (signed-in vs guest)
+function getCandidateActorIds() {
+  const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+  return email ? [userActorId(email)] : [getDeviceId()];
+}
+
+// Helper: remove ticket from a lane & adjust currentIndex
+function removeTicketFromLane(laneState, ticket) {
+  const idx = laneState.items.indexOf(ticket);
+  if (idx === -1) return;
+  laneState.items.splice(idx, 1);
+  if (laneState.currentIndex > idx) laneState.currentIndex -= 1;
+  if (laneState.currentIndex >= laneState.items.length) laneState.currentIndex = laneState.items.length - 1;
+}
+
+// Helper: check if ticket is still active (not served/passed)
+function isTicketActive(s, ticket) {
+  for (const lane of ["normal", "priority"]) {
+    const idx = s[lane].items.indexOf(ticket);
+    if (idx !== -1 && idx >= Math.max(0, s[lane].currentIndex)) return lane;
+  }
+  return null;
+}
+
+// Migrate guest ticket on SIGN UP (move to priority lane if eligible)
+async function migrateGuestTicketOnSignup(email, account) {
+  const guestId = getDeviceId();
+  const uId = userActorId(email);
+  const targetLane = email !== ADMIN && isPriorityUser(account) ? "priority" : "normal";
+
+  await runTransaction(ref(db, "queue"), (curr) => {
+    if (!curr) return curr;
+    const s = normalizeState(curr);
+    const guestTicket = s.actorTicket[guestId] || null;
+    if (!guestTicket) return curr;
+
+    removeTicketFromLane(s.normal, guestTicket);
+    removeTicketFromLane(s.priority, guestTicket);
+
+    s[targetLane].items.push(guestTicket);
+    s.holders[guestTicket] = uId;
+    s.actorTicket[uId] = guestTicket;
+    delete s.actorTicket[guestId];
+    return s;
+  });
+}
+
+// Migrate guest ticket on LOG IN (keep existing active user ticket)
+async function migrateGuestTicketOnLogin(email) {
+  const guestId = getDeviceId();
+  const uId = userActorId(email);
+
+  await runTransaction(ref(db, "queue"), (curr) => {
+    if (!curr) return curr;
+    const s = normalizeState(curr);
+    const guestTicket = s.actorTicket[guestId] || null;
+    const existingUserTicket = s.actorTicket[uId] || null;
+    const userStillActive = existingUserTicket && isTicketActive(s, existingUserTicket);
+
+    if (guestTicket && userStillActive && existingUserTicket !== guestTicket) {
+      removeTicketFromLane(s.normal, guestTicket);
+      removeTicketFromLane(s.priority, guestTicket);
+      delete s.holders[guestTicket];
+      delete s.reminders[guestTicket];
+      delete s.actorTicket[guestId];
+      return s;
+    }
+
+    if (guestTicket && !userStillActive) {
+      const lane = isTicketActive(s, guestTicket) || "normal";
+      removeTicketFromLane(s.normal, guestTicket);
+      removeTicketFromLane(s.priority, guestTicket);
+      s[lane].items.push(guestTicket);
+      s.holders[guestTicket] = uId;
+      s.actorTicket[uId] = guestTicket;
+      delete s.actorTicket[guestId];
+    }
+    return s;
+  });
+}
+
+// Claim ticket: do NOT auto-serve 001 (keep currentIndex at -1 until admin Next)
+async function claimTicket(withEmailReminder) {
+  if (isClaimingTicket) return;
+  const candidateIds = getCandidateActorIds();
+  const email = (localStorage.getItem(SESSION_KEY) || "").toLowerCase();
+  const primaryId = email ? userActorId(email) : getDeviceId();
+  const lane = email !== ADMIN && isPriorityUser(getActiveAccount()) ? "priority" : "normal";
+
+  isClaimingTicket = true;
+  try {
+    await runTransaction(ref(db, "queue"), (curr) => {
+      const s = normalizeState(curr);
+      const existing = findTicketInfo(s, candidateIds);
+      if (existing && isTicketActive(s, existing.ticket)) {
+        if (withEmailReminder && email) s.reminders[existing.ticket] = email;
+        return s;
+      }
+
+      if (s.lastNumber >= 999) return s;
+      s.lastNumber += 1;
+      const ticket = String(s.lastNumber).padStart(3, "0"); // 001, 002...
+
+      s[lane].items.push(ticket);
+      s.holders[ticket] = primaryId;
+      s.actorTicket[primaryId] = ticket;
+      if (withEmailReminder && email) s.reminders[ticket] = email;
+      return s;
+    });
+  } finally {
+    isClaimingTicket = false;
+  }
+}
+
+// EmailJS send with HTTP status check
+async function sendTurnEmailNotification(toEmail, ticket, windowNum) {
+  if (!toEmail) return;
+  const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: EMAILJS_SERVICE_ID,
+      template_id: EMAILJS_TEMPLATE_ID,
+      user_id: EMAILJS_PUBLIC_KEY,
+      template_params: {
+        email: toEmail,
+        to_email: toEmail,
+        number: ticket,
+        window: windowNum || "TBA"
+      }
+    })
+  });
+  if (!res.ok) {
+    console.error("EmailJS error:", res.status, await res.text());
+  }
+}
+
+// Sync profile edits from app.js to RTDB & active reminder
+window.addEventListener("sqms:profile-updated", async (e) => {
+  const { oldEmail, account } = e.detail || {};
+  if (!account?.email) return;
+  const encoded = encodeEmail(account.email);
+  await set(ref(db, `users/${encoded}`), account);
+  if (oldEmail && oldEmail !== account.email) {
+    await set(ref(db, `users/${encodeEmail(oldEmail)}`), null);
+  }
+  const info = findTicketInfo(latestQueue, [userActorId(account.email)]);
+  if (info && latestQueue.reminders[info.ticket]) {
+    await update(ref(db, "queue/reminders"), { [info.ticket]: account.email });
+  }
+});
