@@ -54,9 +54,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--header-line);
-  box-shadow: inset 0 -1px 0 var(--header-line);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
   transform: translateY(0);
   transition: transform 0.25s ease;
   z-index: 1000;
@@ -64,6 +65,17 @@ body {
 
 .site-header.is-hidden {
   transform: translateY(-100%);
+}
+
+.brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-main);
+  pointer-events: auto;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .site-header strong {
@@ -78,20 +90,37 @@ body {
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  height: 36px;
+  height: 32px;
+  max-height: 32px;
+  max-width: 120px;
+  overflow: hidden;
   text-decoration: none;
   flex-shrink: 0;
 }
 
 .brand-logo img {
-  height: 100%;
-  width: auto;
-  object-fit: contain;
   display: block;
+  height: 100%;
+  max-height: 32px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.55);
 }
 
 body[data-theme="dark"] .brand-logo img {
   filter: invert(1);
+}
+
+body[data-theme="dark"] .brand-title {
+  text-shadow: 0 2px 10px rgba(2, 6, 23, 0.75);
 }
 
 .site-header nav a {
@@ -99,6 +128,7 @@ body[data-theme="dark"] .brand-logo img {
   text-decoration: none;
   color: var(--text-main);
   font-weight: 500;
+  pointer-events: auto;
 }
 
 main {
@@ -112,6 +142,7 @@ main {
   display: none;
   margin-left: auto;
   flex-shrink: 0;
+  pointer-events: auto;
 }
 
 .profile-menu-wrap.is-visible {
@@ -480,6 +511,7 @@ main {
   gap: 8px;
   margin-left: auto;
   flex-shrink: 0;
+  pointer-events: auto;
 }
 
 .guest-auth-actions.is-visible {
@@ -750,14 +782,27 @@ main {
   :root {
     --header-height: 56px;
   }
-  
-  .brand-logo {
-  height: 28px;
-  }
 
   .site-header {
     padding: 0 12px;
     gap: 8px;
+  }
+
+  .brand-group {
+    gap: 8px;
+  }
+
+  .brand-logo,
+  .brand-logo img {
+    height: 26px;
+    max-height: 26px;
+    max-width: 90px;
+  }
+
+  .brand-title {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .site-header strong {
@@ -825,58 +870,5 @@ main {
     width: 64px;
     padding: 7px 6px;
     font-size: 13px;
-  }
-}
-.site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--header-height);
-  padding: 0 24px;
-  gap: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--header-line);
-  box-shadow: inset 0 -1px 0 var(--header-line);
-  z-index: 1000;
-}
-
-.site-header .brand-logo {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  max-height: 32px;
-  max-width: 160px;
-  overflow: hidden;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.site-header .brand-logo img {
-  display: block;
-  height: 100%;
-  max-height: 32px;
-  width: auto;
-  max-width: 160px;
-  object-fit: contain;
-}
-
-body[data-theme="dark"] .site-header .brand-logo img {
-  filter: invert(1);
-}
-
-@media (max-width: 768px) {
-  .site-header {
-    padding: 0 12px;
-  }
-
-  .site-header .brand-logo,
-  .site-header .brand-logo img {
-    height: 26px;
-    max-height: 26px;
-    max-width: 120px;
   }
 }
