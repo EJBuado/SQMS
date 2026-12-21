@@ -31,6 +31,45 @@
     const signOutOption = document.getElementById("signOutOption");
     const adminControls = document.getElementById("adminControls");
 
+    const THEME_KEY = "sqms_theme_v1";
+    const themeSelect = document.getElementById("themeSelect");
+    const profileModal = document.getElementById("profileModal");
+    const settingsModal = document.getElementById("settingsModal");
+    const profileOption = document.getElementById("profileOption");
+    const settingsOption = document.getElementById("settingsOption");
+    const closeProfileBtn = document.getElementById("closeProfileBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    
+    function applyTheme(theme) {
+      const value = theme || "default";
+      document.body.setAttribute("data-theme", value);
+      localStorage.setItem(THEME_KEY, value);
+      if (themeSelect) themeSelect.value = value;
+    }
+    
+    applyTheme(localStorage.getItem(THEME_KEY) || "default");
+    
+    themeSelect?.addEventListener("change", () => {
+      applyTheme(themeSelect.value);
+    });
+    
+    profileOption?.addEventListener("click", () => {
+      profileDropdown.classList.remove("is-open");
+      profileAvatarBtn.setAttribute("aria-expanded", "false");
+      window.dispatchEvent(new Event("sqms:open-profile"));
+      profileModal?.classList.add("is-open");
+    });
+    
+    settingsOption?.addEventListener("click", () => {
+      profileDropdown.classList.remove("is-open");
+      profileAvatarBtn.setAttribute("aria-expanded", "false");
+      applyTheme(localStorage.getItem(THEME_KEY) || "default");
+      settingsModal?.classList.add("is-open");
+    });
+    
+    closeProfileBtn?.addEventListener("click", () => profileModal?.classList.remove("is-open"));
+    closeSettingsBtn?.addEventListener("click", () => settingsModal?.classList.remove("is-open"));
+
     function getUsers() {
       try {
         return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)) || {};
