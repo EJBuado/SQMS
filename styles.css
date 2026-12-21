@@ -749,6 +749,10 @@ main {
   :root {
     --header-height: 56px;
   }
+  
+  .brand-logo {
+  height: 28px;
+  }
 
   .site-header {
     padding: 0 12px;
