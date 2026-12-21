@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" /> <!-- UTF-8 encoding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Responsive viewport -->
   <title>Smart Queue Management System</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css" /> <!-- Main stylesheet -->
 </head>
 <body>
+  <!-- Initial auth choice modal -->
   <div class="auth-backdrop" id="authModal">
     <div class="auth-modal" role="dialog" aria-modal="true">
       <button type="button" class="btn-guest" id="guestBtn">Continue as Guest</button>
@@ -15,6 +16,7 @@
     </div>
   </div>
 
+  <!-- Sign-up form modal -->
   <div class="signup-backdrop" id="signupModal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
     <form class="signup-card" id="signupForm">
       <button type="button" class="modal-close-x" id="closeSignupBtn" aria-label="Close">&times;</button>
@@ -22,6 +24,7 @@
 
       <div class="signup-section-label">Required</div>
 
+      <!-- Account credentials -->
       <div class="signup-field">
         <label for="username">Username</label>
         <input type="text" id="username" name="username" required />
@@ -37,6 +40,7 @@
         <input type="email" id="email" name="email" required />
       </div>
 
+      <!-- Identity & eligibility fields -->
       <div class="signup-field">
         <label for="firstName">First name</label>
         <input type="text" id="firstName" name="firstName" required />
@@ -59,6 +63,7 @@
 
       <div class="signup-section-label">Optional</div>
 
+      <!-- Optional priority fields -->
       <div class="signup-field">
         <label for="address">Address</label>
         <input type="text" id="address" name="address" />
@@ -76,6 +81,7 @@
     </form>
   </div>
 
+  <!-- Log-in form modal -->
   <div class="login-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <form class="login-card" id="loginForm" novalidate>
       <h2 id="loginTitle">Log In</h2>
@@ -90,6 +96,7 @@
         <input type="password" id="loginPassword" name="loginPassword" required />
       </div>
 
+      <!-- Validation feedback -->
       <div class="login-error" id="loginError" aria-live="polite"></div>
 
       <div class="login-actions">
@@ -98,6 +105,8 @@
       </div>
     </form>
   </div>
+
+  <!-- Reminder prompt before claiming ticket -->
   <div class="remind-backdrop" id="remindModal" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
     <div class="remind-card">
       <button type="button" class="modal-close-x" id="closeRemindBtn" aria-label="Close">&times;</button>
@@ -110,12 +119,16 @@
       </div>
     </div>
   </div>
+
+  <!-- Top header bar -->
   <header class="site-header" id="siteHeader">
     <strong>Smart Queue Management System</strong>
+    <!-- Guest login/signup triggers -->
     <div class="guest-auth-actions" id="guestAuthActions">
       <button type="button" class="button1" id="headerLoginBtn">Log In</button>
       <button type="button" class="button1" id="headerSignupBtn">Sign Up</button>
     </div>
+    <!-- Signed-in user dropdown -->
     <div class="profile-menu-wrap" id="profileMenuWrap">
       <button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Account menu" aria-expanded="false"></button>
       <div class="profile-dropdown" id="profileDropdown" role="menu">
@@ -126,6 +139,7 @@
     </div>
   </header>
 
+  <!-- Kiosk workspace -->
   <main id="top">
     <div class="kiosk-grid">
       <div class="kiosk-left">
@@ -220,6 +234,7 @@
         </div>
       </div>
 
+      <!-- Current user ticket & place readout -->
       <div class="kiosk-right">
         <div class="num-display-box">
           <div class="num-big-val" id="numBigVal">---</div>
@@ -233,6 +248,8 @@
       </div>
     </div>
   </main>
+
+  <!-- UI/auth script (classic) + Realtime DB/EmailJS module -->
   <script src="./app.js"></script>
   <script type="module" src="./firebase.js"></script>
 </body>
