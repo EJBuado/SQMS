@@ -18,117 +18,97 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-/* Sticky top navigation bar */
+/* Header: match bg color + subtle bottom divider line */
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: var(--header-height);
-  padding: 0 24px;
+  padding: 0 24px 12px;
   gap: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: radial-gradient(circle at center, #dff4ff 0%, #9ad9ff 55%, #5db8ff 100%);
+  background-attachment: fixed;
+  border-bottom: none;
   transform: translateY(0);
   transition: transform 0.25s ease;
   z-index: 1000;
 }
 
-/* Scroll-hide header state */
-.site-header.is-hidden {
-  transform: translateY(-100%);
+/* Thin horizontal rule under header */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 1px;
+  background: rgba(15, 23, 42, 0.16);
 }
 
-/* Main content container */
-main {
-  max-width: 960px;
-  margin: 40px auto;
-  padding: 0 20px;
+/* Theme: light */
+body[data-theme="light"],
+body[data-theme="light"] .site-header {
+  background: #f8fafc;
+  color: #0f172a;
 }
 
-/* Signed-in profile menu wrapper */
-.profile-menu-wrap {
-  position: relative;
+/* Theme: dark */
+body[data-theme="dark"],
+body[data-theme="dark"] .site-header {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+body[data-theme="dark"] .site-header::after {
+  background: rgba(248, 250, 252, 0.18);
+}
+
+body[data-theme="dark"] .kiosk-table,
+body[data-theme="dark"] .profile-dropdown,
+body[data-theme="dark"] .auth-modal,
+body[data-theme="dark"] .signup-card,
+body[data-theme="dark"] .login-card,
+body[data-theme="dark"] .remind-card,
+body[data-theme="dark"] .remind-inline-box {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+/* Profile & settings modal backdrops */
+.profile-backdrop,
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
   display: none;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.profile-menu-wrap.is-visible {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Initials avatar button */
-.profile-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid #000000;
-  background: #e2e8f0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-  cursor: pointer;
-  padding: 0;
-  overflow: hidden;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: #0f172a;
-  text-transform: uppercase;
-  transition: transform 0.18s ease;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 16px;
+  z-index: 2300;
 }
 
-.profile-avatar:hover {
-  transform: scale(1.06);
-}
-
-/* Account dropdown menu */
-.profile-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 150px;
-  background: #ffffff;
-  border: 1px solid #000000;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  border-radius: 8px;
-  padding: 6px;
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 1500;
-}
-
-.profile-dropdown.is-open {
+.profile-backdrop.is-open,
+.settings-backdrop.is-open {
   display: flex;
 }
 
-/* Dropdown menu items */
-.profile-dropdown button {
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  padding: 9px 12px;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 500;
-  color: #0f172a;
-  cursor: pointer;
+/* Avatar photo inside button */
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.profile-dropdown button:hover {
-  background: #f1f5f9;
-}
-
-.profile-dropdown .btn-signout:hover {
-  background: #fee2e2;
-  color: #b91c1c;
+/* Disabled readonly profile inputs */
+.signup-field input:disabled {
+  background: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
 }
 
 /* Modal backdrops */
