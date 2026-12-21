@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Queue Management System</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
   <link rel="icon" type="image/png" href="./logo.png" />
 </head>
 <body>
@@ -66,7 +66,7 @@
 
       <div class="signup-field">
         <label for="disabilityProof">Proof of disability</label>
-        <input type="file" id="disabilityProof" name="disabilityProof" accept=".pdf,.jpg,.jpeg,.png" />
+        <input type="file" id="disabilityProof" name="disabilityProof" accept=".pdf,.png,.jpeg,.png" />
       </div>
 
       <div class="signup-actions">
@@ -98,6 +98,7 @@
       </div>
     </form>
   </div>
+
   <div class="login-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
     <form class="signup-card" id="profileForm">
       <button type="button" class="modal-close-x" id="closeProfileBtn" aria-label="Close">&times;</button>
@@ -107,7 +108,7 @@
         <div class="profile-avatar-preview" id="profileAvatarPreview">?</div>
         <label class="button1 profile-photo-btn">
           Change Photo
-          <input type="file" id="profilePhotoInput" accept=".jpg,.jpeg,.png,.webp" hidden />
+          <input type="file" id="profilePhotoInput" accept=".png,.jpeg,.png,.webp" hidden />
         </label>
       </div>
 
@@ -157,6 +158,7 @@
       </div>
     </div>
   </div>
+
   <div class="remind-backdrop" id="remindModal" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
     <div class="remind-card">
       <button type="button" class="modal-close-x" id="closeRemindBtn" aria-label="Close">&times;</button>
@@ -169,19 +171,20 @@
       </div>
     </div>
   </div>
+
   <header class="site-header" id="siteHeader">
     <a href="#top" class="brand-group" aria-label="Smart Queue Management System">
       <span class="brand-logo">
-        <img src="./logo.jpg" alt="SQMS" width="120" height="32" />
+        <img src="./logo.png" alt="SQMS" width="120" height="32" />
       </span>
       <span class="brand-title">Smart Queue Management System</span>
     </a>
-  
+
     <div class="guest-auth-actions" id="guestAuthActions">
       <button type="button" class="button1" id="headerLoginBtn">Log In</button>
       <button type="button" class="button1" id="headerSignupBtn">Sign Up</button>
     </div>
-  
+
     <div class="profile-menu-wrap" id="profileMenuWrap">
       <button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Account menu" aria-expanded="false"></button>
       <div class="profile-dropdown" id="profileDropdown" role="menu">
