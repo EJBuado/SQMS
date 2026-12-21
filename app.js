@@ -273,3 +273,98 @@ if (adminWindowInput) {
     localStorage.setItem(ADMIN_WINDOW_KEY, adminWindowInput.value.trim());
   });
 }
+// Theme storage key & applier
+const THEME_STORAGE_KEY = "sqms_theme_v1";
+const themeSelect = document.getElementById("themeSelect");
+const settingsModal = document.getElementById("settingsModal");
+const settingsOption = document.getElementById("settingsOption");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+
+// Profile modal DOM refs
+const profileModal = document.getElementById("profileModal");
+const profileForm = document.getElementById("profileForm");
+const profileOption = document.getElementById("profileOption");
+const closeProfileBtn = document.getElementById("closeProfileBtn");
+
+function applyTheme(theme) {
+  const value = ["default", "light", "dark"].includes(theme) ? theme : "default";
+  document.body.setAttribute("data-theme", value);
+  localStorage.setItem(THEME_STORAGE_KEY, value);
+  if (themeSelect) themeSelect.value = value;
+}
+
+// Render avatar image or initials
+function renderAvatar(account) {
+  if (account?.avatarDataUrl) {
+    profileAvatarBtn.innerHTML = `<img src="${account.avatarDataUrl}" alt="Avatar" />`;
+  } else {
+    const fi = (account?.firstName || "").charAt(0);
+    const li = (account?.lastName || "").charAt(0);
+    profileAvatarBtn.textContent = (fi + li).toUpperCase() || "?";
+  }
+}
+
+// Open Profile modal with current account data
+profileOption?.addEventListener("click", () => {
+  profileDropdown.classList.remove("is-open");
+  const email = (localStorage.getItem(SESSION_STORAGE_KEY) || "").toLowerCase();
+  const users = getUsers();
+  const acc = users[email];
+  if (!acc) return;
+
+  document.getElementById("profFirstName").value = acc.firstName || "";
+  document.getElementById("profLastName").value = acc.lastName || "";
+  document.getElementById("profDob").value = acc.dob || "";
+  document.getElementById("profUsername").value = acc.username || "";
+  document.getElementById("profEmail").value = acc.email || email;
+  document.getElementById("profMobile").value = acc.mobileNumber || "";
+  document.getElementById("profAddress").value = acc.address || "";
+  profileModal.classList.add("is-open");
+});
+
+closeProfileBtn?.addEventListener("click", () => profileModal.classList.remove("is-open"));
+
+// Save editable profile fields + optional avatar
+profileForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const oldEmail = (localStorage.getItem(SESSION_STORAGE_KEY) || "").toLowerCase();
+  const users = getUsers();
+  const acc = users[oldEmail];
+  if (!acc) return;
+
+  const newEmail = document.getElementById("profEmail").value.trim().toLowerCase();
+  const avatarFile = document.getElementById("profAvatar")?.files?.[0];
+  const avatarObj = await readFileAsDataUrl(avatarFile);
+
+  const updated = {
+    ...acc,
+    username: document.getElementById("profUsername").value.trim(),
+    email: newEmail,
+    mobileNumber: document.getElementById("profMobile").value.trim(),
+    address: document.getElementById("profAddress").value.trim() || null,
+    avatarDataUrl: avatarObj ? avatarObj.dataUrl : acc.avatarDataUrl || null
+  };
+
+  delete users[oldEmail];
+  users[newEmail] = updated;
+  saveUsers(users);
+  localStorage.setItem(SESSION_STORAGE_KEY, newEmail);
+
+  // Notify module script (firebase.js) to sync DB & reminder email
+  window.dispatchEvent(new CustomEvent("sqms:profile-updated", { detail: { oldEmail, account: updated } }));
+
+  renderAvatar(updated);
+  profileModal.classList.remove("is-open");
+});
+
+// Settings modal handlers
+settingsOption?.addEventListener("click", () => {
+  profileDropdown.classList.remove("is-open");
+  applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "default");
+  settingsModal.classList.add("is-open");
+});
+closeSettingsBtn?.addEventListener("click", () => settingsModal.classList.remove("is-open"));
+themeSelect?.addEventListener("change", () => applyTheme(themeSelect.value));
+
+// Init theme on load
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "default");
